@@ -32,6 +32,7 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | 29/11 | E3 | MLP PyTorch (só fold 0) | v1 | 1×866 ReLU, Adam lr=1e-3, wd=1e-4, batch 256, early stop (10% do treino) | balanced | 42 | 0,4183 (fold 0) | — | — | Overfitting rápido: melhor época 4 (figures/E3_mlp_curvas_fold0.png) |
 | 29/11 | E3 | MLP PyTorch (só fold 0) | v1 | igual, Adam lr=1e-3 | não | 42 | 0,4232 (fold 0) | — | — | Melhor época 3 |
 | 29/11 | E3 | MLP PyTorch (só fold 0) | v1 | igual, SGD lr=1e-2, momentum 0,9 | balanced | 42 | 0,4454 (fold 0) | — | — | Treino mais gradual (melhor época 17); fit ≈ 6 s. Só 1 fold: não comparável com médias de 5 folds |
+| 29/11 | E2 | Random Forest (defeito) sem IN45 | v1 − IN45, IN45_NA | 100 árvores, max_features=sqrt | balanced | 42 | 0,4220 ± 0,0062 | — | E2_rf_default_balanced_semIN45_v1 | Retirar a IN45 não custa nada (+0,001, ruído): fica no Kaggle, sai das anomalias |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
@@ -46,6 +47,25 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | sem MARSTALEGAL | 0,4430 | −0,0072 |
 | sem HH_ACT | 0,4368 | −0,0134 |
 | sem todos | 0,4242 | −0,0261 |
+
+
+## Ablação de features (E2) — PRELIMINAR, v1
+
+LR (L2, C=0,1) e RF balanced por defeito (média de 3 seeds). `add_features()` em `src/features.py`.
+Regra (definida antes): mantém-se se Δ > 0 e ganhar em ≥ 4/5 folds num modelo, sem piorar o outro > 0,002.
+
+| Grupo | Features | ΔLR (folds) | ΔRF (folds) | Decisão |
+|---|---|---|---|---|
+| +imc | FE_IMC | +0,0001 (3/5) | +0,0010 (3/5) | não passa |
+| +doencas | FE_N_DOENCAS | +0,0016 (5/5) | −0,0019 (3/5) | **passa** |
+| +doencas_sem_k | FE_N_DOENCAS_SEM_K | +0,0014 (5/5) | −0,0039 (1/5) | não passa |
+| +atividade | FE_MIN_ANDAR/BICICLETA/DESPORTO/ATIVIDADE | −0,0019 (2/5) | −0,0033 (2/5) | não passa |
+| +tabaco | FE_CIGARROS_DIA, FE_FUMOU_ALGUMA_VEZ, FE_FUMO_PASSIVO, FE_CIG_ELETRONICO | −0,0003 (2/5) | −0,0030 (1/5) | não passa |
+| +tabaco_proxy | FE_ANOS_A_FUMAR (só Kaggle) | −0,0009 (3/5) | −0,0030 (2/5) | não passa |
+| todas | — | −0,0010 (3/5) | −0,0041 (1/5) | não passa |
+
+Baseline: LR 0,4494 (variação de ±0,001 face ao 0,4503 do E1 por convergência incompleta do lbfgs) | RF 0,4213.
+A repetir na v2 e com a RF afinada, com a mesma regra.
 
 ## Submissões no Kaggle (máx. 3 por dia)
 
