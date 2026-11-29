@@ -29,7 +29,7 @@ validação cruzada prevê bem o score público.
 
 ---
 
-## Reunião de 29/11 — fecho da Fase 1
+## Fecho da Fase 1
 
 Presentes: ☐ E1 · ☐ E2 · ☐ E3 · ☐ E4
 
