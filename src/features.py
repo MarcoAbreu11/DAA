@@ -44,9 +44,13 @@ DURACAO_MIN = {
 
 
 def _duracao(s: pd.Series) -> pd.Series:
-    """Intervalo de tempo -> minutos. Se já for numérica (v2), devolve-a como está.
-    'Não aplicável' e 'Sem resposta' passam a NaN (tratados depois pelo filtro)."""
+    """Intervalo de tempo -> minutos. Se já for numérica (v2), confirma que está em minutos."""
     if pd.api.types.is_numeric_dtype(s):
+        validos = set(DURACAO_MIN.values())
+        encontrados = set(s.dropna().unique())
+        assert encontrados <= validos, (
+            f"{s.name} é numérica mas não está em minutos: {sorted(encontrados)}. "
+            "Rever o mapa da v2.")
         return s.astype(float)
     return s.map(DURACAO_MIN).astype(float)
 
