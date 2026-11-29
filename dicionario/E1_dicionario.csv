@@ -1,6 +1,6 @@
 ﻿Variável,Bloco,Tipo,Valores,% Não aplicável,% Sem resposta,Associação com alvo,Contexto,Relevância esperada,Comentários
 PID,DEMO,Categórica,1242.0 | 8881.0 | 399.0 | 10589.0,0.0,0.0,Cramér V 1.00,Identificador do indivíduo (Kaggle),nenhuma,RETIRADA (id/constante/redundante); Identificador
-HHID,DEMO,Categórica,124201.0 | 888102.0 | 39902.0 | 1058901.0,0.0,0.0,Cramér V 1.00,Identificador do agregado (Kaggle),nenhuma,RETIRADA (id/constante/redundante); Identificador. Pessoas do mesmo agregado podem cair em folds diferentes
+HHID,DEMO,Categórica,124201.0 | 888102.0 | 39902.0 | 1058901.0,0.0,0.0,Cramér V 1.00,Identificador do agregado (Kaggle),nenhuma,RETIRADA (id/constante/redundante); Identificador. Cada pessoa é de um agregado diferente (10 962 únicos) e nenhum agregado do teste está no treino: sem risco de fuga
 PROXY,DEMO,Binária,1.0,0.0,0.0,,Não descrita no Kaggle; inferido: entrevista por intermediário,nenhuma,RETIRADA (id/constante/redundante); Constante (sempre 1)
 REFYEAR,DEMO,Binária,2019 | 2020,0.0,0.0,Cramér V 0.05,Não descrita no Kaggle; inferido: ano da entrevista,nenhuma,RETIRADA (id/constante/redundante); 2019 ou 2020. Sem relação com o perfil
 REFMONTH,DEMO,Categórica,10 | 11 | 12 | 9,0.0,0.0,Cramér V 0.04,Não descrita no Kaggle; inferido: mês da entrevista,nenhuma,RETIRADA (id/constante/redundante); Sem relação com o perfil

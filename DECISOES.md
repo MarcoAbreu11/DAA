@@ -1,95 +1,233 @@
 # Decisões do grupo — DAA 2026/27
 
-Registo das decisões que afetam os dados, a validação e a análise. Cada decisão tem a proposta,
-a evidência e o que ficou decidido. É a lista de tarefas do `data_prep.py` v2 (E1, 3/12) e serve
-de base às secções de preparação e de anomalias do relatório.
+Decisões que afetam os dados, a validação e a análise de anomalias. Cada uma tem o problema, a
+evidência, as opções, a recomendação e o que foi decidido. Este ficheiro é:
+- a **lista de tarefas do `data_prep.py` v2** (E1, quinta-feira 3/12);
+- a **base das secções de preparação, validação e anomalias** do relatório;
+- a resposta a "porque fizeram assim?" na defesa.
+
+**Como usar na reunião:** para cada decisão, ler o problema, discutir, marcar a opção escolhida
+(`[ ]` → `[x]`) e escrever uma linha em "Decisão". Uma decisão só muda numa reunião seguinte,
+com nova entrada no histórico (no fim).
 
 ---
 
-## Reunião de 29/11 (preparação do checkpoint)
+## Resumo
 
-Presentes: E1 ☐ · E2 ☐ · E3 ☐ · E4 ☐
+| # | Tema | Recomendação | Decidido |
+|---|---|---|---|
+| D1 | Variáveis que substituem a idade | Ficam no Kaggle; saem na análise de anomalias | ☐ |
+| D2 | Perguntas filtradas por idade (55+, NT) | Igual à D1 | ☐ |
+| D3 | Rastreios e vacinas com idade por protocolo | Ficam sempre; referir na interpretação | ☐ |
+| D4 | Limiar de anomalia | ≥ 3 grupos = anomalia; ≥ 4 = severa | ☐ |
+| D5 | Validação cruzada | Manter StratifiedKFold (5, seed 42) | ☐ |
+| D6 | Conteúdo do `data_prep` v2 | 7 alterações (tabela D6) | ☐ |
+| D7 | Formato do checkpoint | Repositório + `CHECKPOINT.md` | ☐ |
+
+**Ponto de partida (v1):** LR 0,4503 ± 0,0045 em validação cruzada e **0,45 no Kaggle**. A
+validação cruzada prevê bem o score público.
+
+---
+
+## Reunião de 29/11 — fecho da Fase 1
+
+Presentes: ☐ E1 · ☐ E2 · ☐ E3 · ☐ E4
 
 ### D1. Variáveis que substituem a idade
 
-**Proposta (E1):** ficam no modelo do Kaggle (são legítimas e ajudam o score) e saem da versão
-usada na análise de anomalias. A IN47 sai da lista.
+**Problema.** Algumas variáveis dizem a idade quase diretamente (reformado, viúvo, ano da
+última gravidez). Ajudam o score, mas, se ficarem, as anomalias passam a refletir o estatuto
+social e não o perfil de saúde: um reformado de 50 anos seria sempre "previsto mais velho".
 
 **Evidência**
-- Ablação com LR v1 (`notebooks/E1_03_proxies_idade.py`): retirar as 7 custa −0,026
-  (0,4503 → 0,4242). A que pesa mais é a HH_ACT (−0,013); a IN4 não custa nada (+0,0003).
-- IN47 (idade em que começou a fumar): mediana 15–18 em todas as classes, Spearman 0,02 (E1, E2).
-  Quase não revela a idade.
-- Lista proposta: IN24, IN4, IN45, MAINSTAT, MARSTALEGAL, HH_ACT, IN3 (anos desde que regressou
-  a Portugal; Spearman 0,44).
+- Ablação com LR v1 (`notebooks/E1_03_proxies_idade.py`):
+
+  | Retirar | Δ Macro F1 |
+  |---|---|
+  | HH_ACT (n.º de ativos no agregado) | −0,013 |
+  | MARSTALEGAL (estado civil) | −0,007 |
+  | MAINSTAT (situação de trabalho) | −0,005 |
+  | IN24 (ano da última gravidez; Spearman −0,81) | −0,004 |
+  | IN45 (idade em que deixou de fumar) | −0,002 |
+  | IN47 (idade em que começou a fumar) | −0,002 |
+  | IN4 (anos em Portugal, imigrantes) | 0,000 |
+  | **Todas** | **−0,026** |
+
+- A **IN47** quase não revela a idade: mediana entre 15 e 18 em todas as classes, Spearman 0,02
+  (E1, E2).
+- A **IN3** (anos desde o regresso a Portugal, emigrantes) cresce com a idade (mediana 5 → 38;
+  Spearman 0,44) e não estava na lista.
+
+**Opções**
+- [ ] **A.** Ficam no modelo do Kaggle; saem na versão para as anomalias. *Melhor score e
+  anomalias interpretáveis; obriga a treinar duas versões do modelo final.*
+- [ ] **B.** Saem de todo. *Uma só versão; perde cerca de 0,026 no Kaggle.*
+- [ ] **C.** Ficam em todo o lado. *Mais simples; as anomalias perdem significado.*
+
+**Recomendação:** **A**, com a lista final: IN24, IN4, IN45, IN3, MAINSTAT, MARSTALEGAL e
+HH_ACT. A IN47 sai da lista.
 
 **Decisão:** ______________________________________________
 
-### D2. Perguntas que só foram feitas a certas idades (filtros do questionário)
+### D2. Perguntas que só foram feitas a certas idades
 
-**Proposta (E1):** mesma regra da D1. Ficam no modelo do Kaggle; na versão para as anomalias
-retiram-se estas colunas (e os respetivos indicadores `_NA`).
+**Problema.** O questionário salta perguntas conforme a idade. O "Não aplicável" passa a dizer
+de que lado da fronteira dos 55 a pessoa está, mesmo sem olhar para a saúde dela.
 
 **Evidência**
-- **Só 55+:** PC1A–PC1E, HA1A–HA1G, IN15 (13 colunas). "Não aplicável" em 100% dos casos abaixo
-  dos 55 e em 0% a partir dos 55.
-- **Só mulheres até 55:** NT1–NT3, IN20–IN28 (12 colunas; E1 e E3). Numa mulher, "Não aplicável"
-  indica mais de 55.
-- **Sinal no baseline:** a F1 da LR é máxima precisamente em torno da fronteira dos 55
-  (50–54: 0,64 · 55–59: 0,65 · 60–64: 0,62) face a 0,28–0,38 nos grupos 25–49. O modelo usa o
-  filtro para separar 50–54 de 55–59.
-- Consequência para as anomalias: nenhum caso consegue atravessar a fronteira dos 55 se estas
-  colunas ficarem.
+
+| Perguntas | Só feitas a | Colunas |
+|---|---|---|
+| PC1A–PC1E, HA1A–HA1G, IN15 (cuidados pessoais, tarefas domésticas) | 55+ (100% n.a. abaixo, 0% a partir) | 13 |
+| NT1–NT3, IN20–IN28 (contraceção, gravidez) | mulheres até aos 55 | 12 |
+
+- **O modelo usa isto.** A F1 da LR por classe é máxima precisamente à volta dos 55:
+
+  | 25–49 | 50–54 | 55–59 | 60–64 | 65+ |
+  |---|---|---|---|---|
+  | 0,28–0,38 | **0,64** | **0,65** | **0,62** | 0,27–0,48 |
+
+- Se ficarem, nenhuma pessoa com menos de 55 pode ser prevista com mais de 55, e vice-versa. A
+  análise de anomalias fica cega exatamente onde é mais interessante (envelhecimento precoce).
+
+**Opções**
+- [ ] **A.** Mesma regra da D1: ficam no Kaggle; saem (com os indicadores `_NA`) na versão para
+  as anomalias.
+- [ ] **B.** Ficam só as respostas e perde-se a informação "foi perguntado" (fundir "Não
+  aplicável" com a categoria mais frequente). *Esconde o filtro, mas distorce os dados.*
+- [ ] **C.** Ficam em todo o lado.
+
+**Recomendação:** **A**. É coerente com a D1 e não inventa dados.
 
 **Decisão:** ______________________________________________
 
-### D3. Variáveis com faixas etárias por protocolo médico (não são filtros)
+### D3. Rastreios e vacinas com faixas etárias por protocolo médico
 
-**Proposta (E1):** ficam em todas as versões. São comportamentos de saúde reais (a pessoa fez ou
-não fez), mas têm de ser referidas na interpretação das anomalias.
+**Problema.** Algumas práticas de saúde dependem da idade por recomendação médica, não por
+filtro do questionário. Toda a gente responde, mas a resposta está muito ligada à idade.
 
-**Evidência (E3):** PA1 = vacina da gripe (gratuita a partir dos 65; vacinados sobem de 3% para
-54%), PA5/PA6 = rastreio colorretal (50–74), PA7 = mamografia (50–69).
+**Evidência (E3)**
+- PA1: vacina da gripe, gratuita a partir dos 65. Vacinados sobem de 3% (15–17) para 54% (85+).
+- PA5 e PA6: rastreio colorretal (50–74).
+- PA7: mamografia (50–69).
+
+**Opções**
+- [ ] **A.** Ficam em todas as versões e são referidas ao interpretar as anomalias. *São
+  comportamentos reais: um caso de 40 anos vacinado e rastreado é informativo.*
+- [ ] **B.** Saem na versão para as anomalias, como a D1.
+
+**Recomendação:** **A**.
 
 **Decisão:** ______________________________________________
 
 ### D4. Limiar de anomalia
 
-**Proposta (E4):** distância |previsto − real| ≥ 3 grupos = anomalia; ≥ 4 = anomalia severa.
-Calculada só sobre OOF e apresentada como distância em grupos, nunca em anos.
+**Problema.** É preciso definir, antes de ver os resultados finais, a partir de que distância
+um erro passa a "anomalia de perfil".
 
-**Evidência (LR v1):** 513 casos (4,7%) com ≥ 3 grupos, 166 com ≥ 4. SVM RBF: 548 e 196.
+**Evidência (OOF v1)**
 
-**Decisão:** ______________________________________________
-
-### D5. Conteúdo do `data_prep.py` v2 (E1, quinta-feira, 3/12)
-
-| # | Alteração | Origem | Decisão |
+| Modelo | Erro ≤ 1 grupo | ≥ 3 grupos | ≥ 4 grupos |
 |---|---|---|---|
-| a | Mapas ordinais da coluna "Mapa ordinal proposto" de `dicionario/dicionario_final.csv` (156 variáveis). As nominais (ex.: IN43, segundo o E2) ficam em one-hot | todos | ☐ |
-| b | Código "NR" (IN19, PA5, SK5) → "Sem resposta" | E1 | ☐ |
-| c | PA1: datas AAAAMM ("201910") → categoria "nos últimos 12 meses" | E1, E3 | ☐ |
-| d | Retirar AC_IN1 (derivada da AC2) e IN62 (99,0% "Não aplicável") | E3, E1 | ☐ |
-| e | IN55–IN59: ficam numéricas, sem cortar os extremos | E1 | ☐ |
-| f | IN24: casos impossíveis (ex.: 15–17 anos com gravidez em 2003) ficam como estão; o E4 avalia nas anomalias | E1 | ☐ |
-| g | Opção `load_xy(modo="anomalias")`, que aplica a D1 e a D2, para ninguém retirar colunas à mão | E1 | ☐ |
+| LR (E1) | 84% | 513 (4,7%) | 166 (1,5%) |
+| SVM RBF (E3) | 84% | 548 (5,0%) | 196 (1,8%) |
+| RF (E2) | 81% | 680 (6,2%) | 244 (2,2%) |
 
-**Notas:** AW1 ("Não aplicável" = não tem emprego) e PA7_NAC/PA8_NAC ("Não aplicável" = homem)
-são redundantes com MAINSTAT e SEX, mas não fazem mal: ficam, salvo decisão em contrário.
+Grupos adjacentes (por exemplo 40–44 e 45–49) são quase indistinguíveis, por isso um erro de 1
+ou 2 grupos é ruído normal.
 
-### D6. Formato do checkpoint
+**Opções**
+- [ ] **A.** ≥ 3 grupos = anomalia; ≥ 4 = severa (proposta do E4).
+- [ ] **B.** ≥ 2 grupos = anomalia. *Cerca de 16% dos casos: demasiados para caracterizar.*
 
-**Proposta:** mostrar o repositório: `CHECKPOINT.md` (resumo com figuras), `REGISTO.md`
-(todos os resultados) e `dicionario/dicionario_final.csv`. Ordem: E1 → E2 → E3 → E4, com o
-E4 a coordenar e a fechar com o plano.
+**Regras comuns:** calculada só sobre OOF; apresentada como distância em grupos, nunca em
+anos (os grupos 15–17 e 18–19 têm 3 e 2 anos, os restantes 5); e o E4 escreve a metodologia
+(1 página) antes de ver os resultados finais.
+
+**Recomendação:** **A**.
 
 **Decisão:** ______________________________________________
 
-### Ponto de situação
+### D5. Validação cruzada
+
+**Problema.** Confirmar que o protocolo comum não tem fugas de informação e que prevê o Kaggle.
+
+**Evidência**
+- Cada pessoa é de um agregado diferente (10 962 HHID únicos), e nenhum agregado do teste
+  aparece no treino. Não há risco de fuga por agregado, por isso não é preciso
+  `StratifiedGroupKFold`.
+- Validação cruzada 0,4503 vs. Kaggle 0,45 na LR.
+- Desvio entre folds de 0,005–0,009: diferenças abaixo de cerca de 0,01 entre modelos não são
+  conclusivas sem comparar fold a fold.
+
+**Opções**
+- [ ] **A.** Manter `StratifiedKFold(5, shuffle=True, random_state=42)` e Macro F1 para tudo.
+  Comparar modelos fold a fold quando a diferença for menor que 0,01.
+
+**Recomendação:** **A**.
+
+**Decisão:** ______________________________________________
+
+### D6. Conteúdo do `data_prep.py` v2 (E1, quinta-feira, 3/12)
+
+A v2 fica **congelada** a 3/12: a partir daí, todos os resultados comparáveis usam esta versão,
+e o E2 e o E3 voltam a correr os seus modelos.
+
+| # | Alteração | Porquê | Origem | ✔ |
+|---|---|---|---|---|
+| a | Mapas ordinais da coluna "Mapa ordinal proposto" de `dicionario/dicionario_final.csv` (156 variáveis). As nominais (ex.: IN43) ficam em one-hot | A ordem das escalas é informação que o one-hot perde, e reduz o n.º de colunas | todos | ☐ |
+| b | Código "NR" → "Sem resposta" (IN19: 725, PA5: 340, SK5: 62) | É uma não-resposta com outro nome | E1 | ☐ |
+| c | PA1: datas AAAAMM (2 383 casos, 10/2018–12/2019) → categoria "nos últimos 12 meses" | Hoje cada mês é uma categoria diferente | E1, E3 | ☐ |
+| d | Retirar AC_IN1 (derivada da AC2) e IN62 (99,0% "Não aplicável") | Redundante e quase constante | E3, E1 | ☐ |
+| e | IN55–IN59: ficam numéricas, sem cortar os extremos | São quantidades reais, não códigos | E1 | ☐ |
+| f | IN24: casos impossíveis (ex.: 15–17 anos com gravidez em 2003) ficam como estão | Corrigir seria inventar; o E4 avalia-os nas anomalias | E1 | ☐ |
+| g | `load_xy(modo="kaggle" \| "anomalias")`: o modo "anomalias" aplica a D1 e a D2 | Ninguém retira colunas à mão; as duas versões ficam reproduzíveis | E1 | ☐ |
+
+**Ficam como estão:** AW1 ("Não aplicável" = não trabalha) e PA7_NAC/PA8_NAC ("Não aplicável" =
+homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
+
+**Decisão:** ______________________________________________
+
+### D7. Formato do checkpoint (30/11)
+
+**Proposta.** Mostrar o repositório: `CHECKPOINT.md` (resumo com figuras), `REGISTO.md`
+(todos os resultados) e o dicionário final. O E4 coordena.
+
+| Bloco | Quem | Tempo |
+|---|---|---|
+| Dados, códigos especiais e filtros de idade; protocolo e baseline LR | E1 | 3 min |
+| Árvore de Decisão e Random Forest | E2 | 2 min |
+| SVM e MLP: resultados e custo | E3 | 2 min |
+| Onde o modelo erra, caracterização e plano | E4 | 3 min |
+
+**Decisão:** ______________________________________________
+
+---
+
+## Ações resultantes
+
+| Ação | Quem | Até |
+|---|---|---|
+| `DECISOES.md` preenchido no repositório | E1 | hoje, 29/11 |
+| Checkpoint | todos | seg 30/11 |
+| `data_prep.py` v2 congelado (D1, D2, D6) | E1 | qui 3/12 |
+| Hipóteses de features e caracterização v1 | E4 | qui 3/12 |
+| Voltar a correr DT, RF, SVM e MLP sobre a v2 | E2, E3 | depois de 3/12 |
+| Metodologia de discrepância (1 página, antes dos resultados finais) | E4 | dom 13/12 |
+
+## Ponto de situação (29/11)
 
 | Elemento | Feito | Falta / bloqueios |
 |---|---|---|
-| E1 | data_prep v1, evaluate(), baselines, 1.ª submissão, análise exploratória, ablação, dicionário final | Score do Kaggle no registo |
-| E2 | DT (defeito e GridSearch), RF (defeito), dicionário CD/BM/PE/SK | |
-| E3 | Guia de tuning, SVM (tempos e OOF), MLP num fold, dicionário | |
+| E1 | data_prep v1, evaluate(), baselines (CV 0,4503 · Kaggle 0,45), análise exploratória, ablação, dicionário final | |
+| E2 | DT (defeito e GridSearch: 0,4027), RF por defeito (0,4209), dicionário CD/BM/PE/SK | |
+| E3 | Guia de tuning, SVM (RBF balanced 0,4435; OOF 0,4378), MLP num fold (0,4454), dicionário | |
 | E4 | Caracterização, matriz de confusão, anomalias do baseline, esqueleto do relatório, dicionário | |
+
+---
+
+## Histórico
+
+| Data | Decisão | Alteração |
+|---|---|---|
+| 29/11 | D1–D7 | Primeira versão |

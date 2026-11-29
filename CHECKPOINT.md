@@ -53,7 +53,7 @@ alertas → [`dicionario/dicionario_final.csv`](dicionario/dicionario_final.csv)
 | Random Forest (defeito, balanced) | E2 | 0,421 ± 0,009 | 43% | 81% |
 | Árvore de Decisão (GridSearch) | E2 | 0,403 ± 0,009 | — | — |
 
-- **Kaggle (LR):** Public Score _preencher_.
+- **Kaggle (LR):** Public Score **0,45** (validação cruzada 0,4503: o CV prevê bem o Kaggle).
 - **Sem as variáveis que substituem a idade:** LR 0,424 (−0,026).
 - **Pesos de classe:** ajudam a RF (+0,013) e o SVM RBF (+0,020); não ajudam a LR nem a DT.
 - **O modelo raramente se engana por muito:** 84% das previsões ficam a ≤ 1 grupo de distância.

@@ -16,7 +16,7 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 |---|---|---|---|---|---|---|---|---|---|---|
 | 27/11 | E1 | Dummy (most_frequent) | v1 | — | — | 42 | 0,0110 ± 0,0000 | — | E1_dummy_most_frequent_v1 | Limite inferior |
 | 27/11 | E1 | Dummy (stratified) | v1 | — | — | 42 | 0,0611 ± 0,0030 | — | E1_dummy_stratified_v1 | Limite inferior (acaso) |
-| 27/11 | E1 | Logistic Regression | v1 | L2, C=0,1, lbfgs, max_iter=3000 | não | 42 | **0,4503 ± 0,0045** | _preencher_ | E1_lr_l2_C0.1_None_v1 | 1.ª submissão: baseline linear |
+| 27/11 | E1 | Logistic Regression | v1 | L2, C=0,1, lbfgs, max_iter=3000 | não | 42 | **0,4503 ± 0,0045** | 0,45 | E1_lr_l2_C0.1_None_v1 | 1.ª submissão: baseline linear |
 | 27/11 | E1 | Logistic Regression | v1 | L2, C=0,1, lbfgs, max_iter=3000 | balanced | 42 | 0,4420 ± 0,0058 | — | E1_lr_l2_C0.1_balanced_v1 | Pesos não ajudam na LR (−0,008) |
 | 27/11 | E1 | Logistic Regression sem proxies da idade | v1 − 7 proxies | L2, C=0,1, lbfgs | não | 42 | 0,4242 ± 0,0066 | — | E1_lr_sem_proxies_v1 | Retirar IN24, IN4, IN45, IN47, MAINSTAT, MARSTALEGAL, HH_ACT custa −0,026 |
 | 29/11 | E2 | Decision Tree (defeito) | v1 | sem limites | não | 42 | 0,3674 ± 0,0161 | — | E2_dt_default_None_v1 | Referência: overfitting (folhas puras) |
@@ -51,6 +51,6 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 
 | Data | Ficheiro | Modelo | CV Macro F1 | Public Score | Hipótese |
 |---|---|---|---|---|---|
-| 28/11 | E1_lr_l2_C0.1_None_v1.csv | LR L2 C=0,1 | 0,4503 | _preencher_ | Baseline: validar o formato e a relação CV ↔ Kaggle |
+| 28/11 | E1_lr_l2_C0.1_None_v1.csv | LR L2 C=0,1 | 0,4503 | 0,45 | Baseline: validar o formato e a relação CV ↔ Kaggle |
 
 **Submissão final escolhida:** _a decidir em grupo (31/12), com base no CV._
