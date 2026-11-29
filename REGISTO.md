@@ -24,6 +24,14 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | 29/11 | E2 | Decision Tree (GridSearch) | v1 | entropy, max_depth=10, min_samples_leaf=20 | não | 42 | 0,4027 ± 0,0088 | — | E2_dt_gs_v1 | Tuning +0,035. Top 10 indistinguível (0,398–0,403); pesos sem ganho |
 | 29/11 | E2 | Random Forest (defeito) | v1 | 100 árvores, max_features=sqrt | não | 42 | 0,4079 ± 0,0060 | — | E2_rf_default_None_v1 | RF sem tuning já > DT afinada |
 | 29/11 | E2 | Random Forest (defeito) | v1 | 100 árvores, max_features=sqrt | balanced | 42 | 0,4209 ± 0,0087 | — | E2_rf_default_balanced_v1 | Pesos +0,013 (4 de 5 folds), ao contrário da LR e da DT |
+| 29/11 | E3 | SVM linear | v1 | C=1, probability=False | não | 42 | 0,4233 ± 0,0053 | — | — | Medição de tempo: fit 19 s/fold, predict 4,7 s (figures/E3_svm_tempos_fold.csv) |
+| 29/11 | E3 | SVM linear | v1 | C=1, probability=False | balanced | 42 | 0,4214 ± 0,0073 | — | — | Pesos sem efeito no linear |
+| 29/11 | E3 | SVM RBF | v1 | C=1, gamma=scale, probability=False | não | 42 | 0,4236 ± 0,0104 | — | — | fit 14 s/fold, predict 8,7 s |
+| 29/11 | E3 | SVM RBF | v1 | C=1, gamma=scale, probability=False | balanced | 42 | 0,4435 ± 0,0067 | — | — | Pesos +0,020 (5 de 5 folds). ≈98% dos pontos são vetores de suporte: explorar C maiores no tuning |
+| 29/11 | E3 | SVM RBF (OOF) | v1 | C=1, gamma=scale, probability=True | balanced | 42 | 0,4378 ± 0,0067 | — | E3_svm_rbf_C1_balanced_v1 | Platt scaling custa −0,006 face ao predict(); fit 69 s/fold (≈5×) |
+| 29/11 | E3 | MLP PyTorch (só fold 0) | v1 | 1×866 ReLU, Adam lr=1e-3, wd=1e-4, batch 256, early stop (10% do treino) | balanced | 42 | 0,4183 (fold 0) | — | — | Overfitting rápido: melhor época 4 (figures/E3_mlp_curvas_fold0.png) |
+| 29/11 | E3 | MLP PyTorch (só fold 0) | v1 | igual, Adam lr=1e-3 | não | 42 | 0,4232 (fold 0) | — | — | Melhor época 3 |
+| 29/11 | E3 | MLP PyTorch (só fold 0) | v1 | igual, SGD lr=1e-2, momentum 0,9 | balanced | 42 | 0,4454 (fold 0) | — | — | Treino mais gradual (melhor época 17); fit ≈ 6 s. Só 1 fold: não comparável com médias de 5 folds |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 

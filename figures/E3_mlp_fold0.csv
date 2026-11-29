@@ -1,0 +1,4 @@
+config,f1_macro_fold0,fit_s,n_in,hidden,epocas,melhor_epoca,val_loss_min,erro>=3
+adam_balanced,0.4183,5.2192,866,866,20,4,1.328,0.0374
+adam_None,0.4232,4.394,866,866,19,3,1.3153,0.0433
+sgd_balanced,0.4454,5.8548,866,866,33,17,1.3104,0.0401
