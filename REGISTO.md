@@ -37,6 +37,9 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | Random Forest (defeito) | v2 kaggle | 100 árvores | balanced | 42 | 0,4317 ± 0,0058 | — | E1_rf_default_balanced_v2 | +0,011 face à v1: as escalas ajudam as árvores |
 | Logistic Regression | v2 anomalias | L2, C=0,1, lbfgs | não | 42 | 0,3731 ± 0,0082 | — | E1_lr_l2_lbfgs_C0.1_None_anomalias_v2 | Modo anomalias custa −0,078 |
 | Random Forest (defeito) | v2 anomalias | 100 árvores | balanced | 42 | 0,3551 ± 0,0056 | — | E1_rf_default_balanced_anomalias_v2 | Modo anomalias custa −0,077 |
+| Logistic Regression | v2 kaggle | **L1**, C=0,3, saga, tol=1e-3 | não | 42 | **0,4591 ± 0,0075** | **0,48** | E1_lr_l1_saga_C0.3_None_v2 | Melhor LR: ganha à L2 em 4/5 folds (+0,008) e no Kaggle (0,48 vs 0,45). 47 min no CV |
+| Logistic Regression | v2 anomalias | L1, C=0,3, saga | não | 42 | 0,3769 ± 0,0071 | — | E1_lr_l1_saga_C0.3_None_anomalias_v2 | +0,004 face à L2 no modo anomalias |
+| Logistic Regression (grelha) | v2 kaggle | L2 lbfgs C∈{0,01…1} × pesos; L1 saga C=0,3 | — | 42 | ver figures/E1_lr_v2_grid.csv | — | — | L2: ótimo em C=0,1 (0,4507). Pesos pioram em todos os C. saga ≈ lbfgs na L2, mas 6× mais lento |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
