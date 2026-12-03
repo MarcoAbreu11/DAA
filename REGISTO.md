@@ -33,6 +33,13 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | MLP PyTorch (só fold 0) | v1 | igual, Adam lr=1e-3 | não | 42 | 0,4232 (fold 0) | — | — | Melhor época 3 |
 | MLP PyTorch (só fold 0) | v1 | igual, SGD lr=1e-2, momentum 0,9 | balanced | 42 | 0,4454 (fold 0) | — | — | Treino mais gradual (melhor época 17); fit ≈ 6 s. Só 1 fold: não comparável com médias de 5 folds |
 | Random Forest (defeito) sem IN45 | v1 − IN45, IN45_NA | 100 árvores, max_features=sqrt | balanced | 42 | 0,4220 ± 0,0062 | — | E2_rf_default_balanced_semIN45_v1 | Retirar a IN45 não custa nada (+0,001, ruído): fica no Kaggle, sai das anomalias |
+| SVM GridSearch grosseiro | v1 | RBF C∈{1,3,10,30} × gamma∈{3e-4,1e-3,3e-3,scale}; linear C∈{0,003…0,1} | balanced (RBF) / ambos (linear) | 42 | 0,4579 ± 0,0050 (best_score_) | — | — | Melhor: RBF C=3, gamma=0,003. Crista diagonal C·gamma (C=10/1e-3 0,4567; C=30/3e-4 0,4540). Linear melhor C=0,03 balanced 0,4533. 24 comb., 1142 s com n_jobs=8 (tuning/E3_svm_gs_coarse_v1.csv) |
+| SVM RBF (OOF) | v1 | C=3, gamma=0,003, probability=True | balanced | 42 | 0,4482 ± 0,0080 | — | E3_svm_rbf_C3_g0.003_balanced_v1 | Com predict() = 0,4579 (mesmos folds); o argmax do Platt scaling custa ≈ −0,01. Para o Kaggle usar predict(); OOF só para ensemble/anomalias. Erro ≥3 grupos: 4% |
+| SVM RBF sem o bloco NT | v1 − NT1–NT3 | C=3, gamma=0,003, probability=False | balanced | 42 | 0,4587 ± 0,0050 | — | — | Ablação: Δ = +0,0008. Retirar NT1–NT3 (filtro de idade) não custa nada |
+| MLP PyTorch | v1 | SGD lr=1e-2, 1×866, wd=1e-4 | balanced | 42 | 0,4415 ± 0,0027 | — | E3_mlp_sgd_balanced_v1 | 5 folds; o mais estável |
+| MLP PyTorch | v1 | SGD lr=1e-2, 1×866, wd=1e-4 | não | 42 | 0,4334 ± 0,0089 | — | E3_mlp_sgd_None_v1 | Pesos +0,008; classe 1: F1 0,18 → 0,38 com pesos |
+| MLP PyTorch | v1 | Adam lr=3e-4, 1×866, wd=1e-3, dropout 0,3 | balanced | 42 | 0,4423 ± 0,0068 | — | E3_mlp_adam_reg_v1 | Regularização resolve o overfitting do Adam (fase 1: 0,418 no fold 0) |
+| MLP PyTorch | v1 | Adam lr=3e-4, 1×433 (½ entradas), wd=1e-3, dropout 0,3 | balanced | 42 | **0,4497 ± 0,0042** | — | E3_mlp_adam_reg_h0.5_v1 | Melhor MLP; empata com a LR (0,4503). Tempos inflacionados (correu em paralelo com a grelha do SVM) |
 | Logistic Regression | v2 kaggle | L2, C=0,1, lbfgs | não | 42 | 0,4507 ± 0,0070 | — | E1_lr_l2_lbfgs_C0.1_None_v2 | v2 igual à v1 (0,4503) |
 | Random Forest (defeito) | v2 kaggle | 100 árvores | balanced | 42 | 0,4317 ± 0,0058 | — | E1_rf_default_balanced_v2 | +0,011 face à v1: as escalas ajudam as árvores |
 | Logistic Regression | v2 anomalias | L2, C=0,1, lbfgs | não | 42 | 0,3731 ± 0,0082 | — | E1_lr_l2_lbfgs_C0.1_None_anomalias_v2 | Modo anomalias custa −0,078 |
