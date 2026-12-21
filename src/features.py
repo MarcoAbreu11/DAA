@@ -23,7 +23,7 @@ VERSION_FE = "f1"
 
 # Todos os grupos implementados (usar com grupos=... para testar).
 GRUPOS_DISPONIVEIS = ("imc", "doencas", "doencas_sem_alergia", "atividade",
-                      "tabaco", "tabaco_proxy", "limitacoes", "limitacoes_55")
+                      "tabaco", "tabaco_proxy", "limitacoes", "limitacoes_55", "alcool", "phq8")
 
 # Grupos por defeito = os que passaram a ablação (regra: Δ > 0 e ≥ 4/5 folds num
 # modelo, sem piorar o outro > 0,002). PRELIMINAR (v1, 29/11): revisto na v2.
@@ -50,6 +50,12 @@ SURDO = "Surdo (surdez profunda)"
 # Só perguntadas a quem tem 55+ anos (decisão D2): grupo SÓ para o modo kaggle.
 # "Nunca fez a tarefa" (HA1x_NT) vem como NaN da v2 e fica fora da soma (desconhecido).
 PC_HA_ESCALAS = [f"PC1{l}" for l in "ABCDE"] + [f"HA1{l}" for l in "ABCDEFG"]
+
+# Bebidas por dia (AL3/AL5): ponto médio de cada intervalo (mapa da v2).
+BEBIDAS_VALIDAS = {0, 1, 2, 3, 4.5, 7.5, 12.5, 16}
+
+# PHQ-8: 8 perguntas de sintomas depressivos (0 = nunca … 3 = quase todos os dias).
+MH_ESCALAS = [f"MH1{l}" for l in "ABCDEFGH"]
 
 def _confirmar_valores(df: pd.DataFrame, colunas, validos) -> None:
     """Para com um erro claro se alguma coluna tiver valores fora de `validos` (NaN é permitido)."""
@@ -148,6 +154,28 @@ def add_features(df: pd.DataFrame, grupos=GRUPOS) -> pd.DataFrame:
         # < 55 anos: nenhuma resposta -> NaN (min_count=1). O pipeline imputa com a
         # mediana, que é 0 (55% dos 55+ têm 0): verificado a 21/12.
         out["FE_PC_HA_SCORE"] = df[PC_HA_ESCALAS].sum(axis=1, min_count=1)
+
+    if "alcool" in grupos:
+        _confirmar_valores(df, ["AL1"], range(8))              # 0 = nunca/deixou … 7 = diário
+        _confirmar_valores(df, ["AL2"], range(5))              # dias de 2.ª a 5.ª
+        _confirmar_valores(df, ["AL4"], range(4))              # dias de 6.ª a domingo
+        _confirmar_valores(df, ["AL3", "AL5"], BEBIDAS_VALIDAS)
+        semana_util = _semanal(df["AL2"], df["AL3"])
+        fim_semana = _semanal(df["AL4"], df["AL5"])
+        total = semana_util + fim_semana
+        # AL1 < 4 (bebe menos de 1×/semana ou nunca): numa semana habitual não bebe -> 0.
+        bebe_semanal = df["AL1"] >= 4
+        out["FE_ALCOOL_SEMANA"] = total.where(bebe_semanal, 0.0).where(df["AL1"].notna())
+        # Proporção ao fim de semana: só definida para quem bebe semanalmente (total > 0);
+        # nos restantes fica NaN (divisão por zero) e é imputada no pipeline. Limitação documentada.
+        out["FE_ALCOOL_PROP_FIM"] = (fim_semana / total).where(total > 0)
+
+    if "phq8" in grupos:
+        _confirmar_valores(df, MH_ESCALAS, range(4))
+        respondidas = df[MH_ESCALAS].notna().sum(axis=1)
+        # Pontuação 0–24. Com 6 ou 7 respostas, estima o total (média × 8) em vez de
+        # somar só as respondidas, que subestimaria. Com menos de 6 → NaN.
+        out["FE_PHQ8"] = (df[MH_ESCALAS].mean(axis=1) * 8).where(respondidas >= 6)
 
     return out
 
