@@ -30,10 +30,11 @@ import pandas as pd
 import sklearn
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import Pipeline
 
 from src.data_prep import VERSION, build_preprocessor, load_xy
-from src.evaluate import evaluate, make_submission
+from src.evaluate import CV, evaluate, make_submission
 
 ROOT = Path(__file__).resolve().parents[1]
 NEW_API = tuple(int(x) for x in sklearn.__version__.split(".")[:2]) >= (1, 8)
@@ -114,7 +115,13 @@ def varias_seeds(cand: str, modo: str, seeds: list) -> None:
     for s in seeds:
         nome = f"{nome_saida(cand, modo)}_seed{s}"
         t0 = time.time()
-        r = evaluate(build(X, s), X, y, pid, name=nome, verbose=False)
+        pipe = build(X, s)
+        if hasattr(pipe, "predict_proba"):
+            r = evaluate(pipe, X, y, pid, name=nome, verbose=False)
+        else:                       
+            f1 = cross_val_score(pipe, X, y, cv=CV, scoring="f1_macro")
+            r = {"f1_mean": f1.mean(), "f1_std": f1.std()}
+            print("  (modelo sem probabilidades: F1 com predict(), não grava OOF)")
         linhas.append({"seed": s, "f1_mean": r["f1_mean"], "f1_std_folds": r["f1_std"],
                        "min": (time.time() - t0) / 60})
         print(f"seed {s}: {r['f1_mean']:.4f} ± {r['f1_std']:.4f}  ({linhas[-1]['min']:.0f} min)",
