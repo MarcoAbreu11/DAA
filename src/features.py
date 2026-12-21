@@ -23,7 +23,7 @@ VERSION_FE = "f1"
 
 # Todos os grupos implementados (usar com grupos=... para testar).
 GRUPOS_DISPONIVEIS = ("imc", "doencas", "doencas_sem_alergia", "atividade",
-                      "tabaco", "tabaco_proxy")
+                      "tabaco", "tabaco_proxy", "limitacoes", "limitacoes_55")
 
 # Grupos por defeito = os que passaram a ablação (regra: Δ > 0 e ≥ 4/5 folds num
 # modelo, sem piorar o outro > 0,002). PRELIMINAR (v1, 29/11): revisto na v2.
@@ -31,7 +31,7 @@ GRUPOS = ("doencas",)
 
 # Features derivadas de variáveis que substituem a idade.
 # Usar SÓ no Kaggle; excluir da análise de anomalias (decisão do grupo, 29/11).
-FE_PROXIES_IDADE = ["FE_ANOS_A_FUMAR"]
+FE_PROXIES_IDADE = ["FE_ANOS_A_FUMAR", "FE_PC_HA_SCORE"]
 
 DOENCAS = [f"CD1{letra}" for letra in "ABCDEFGHIJKLMNOP"]   # CD1A … CD1P
 DOENCAS_SEM_ALERGIA = [c for c in DOENCAS if c != "CD1K"]
@@ -39,6 +39,17 @@ DOENCAS_SEM_ALERGIA = [c for c in DOENCAS if c != "CD1K"]
 # Ponto médio de cada intervalo da PE3/PE5 em minutos por dia (mapa da v2).
 # "3 horas ou mais" -> 180 (limite inferior).
 MINUTOS_VALIDOS = {20, 45, 90, 150, 180}
+
+# Escalas de dificuldade do bloco PL (0 = nenhuma … 3 = não consegue de todo).
+# PL1 (óculos) e PL3 (aparelho auditivo) não são dificuldades: só identificam cegos e surdos.
+PL_ESCALAS = ["PL2", "PL4", "PL5", "PL6", "PL7", "PL8", "PL9_tot"]
+CEGO = "Cego (não consegue ver de todo)"
+SURDO = "Surdo (surdez profunda)"
+
+# Cuidados pessoais (PC1A–E) e tarefas domésticas/administrativas (HA1A–G), 0–3.
+# Só perguntadas a quem tem 55+ anos (decisão D2): grupo SÓ para o modo kaggle.
+# "Nunca fez a tarefa" (HA1x_NT) vem como NaN da v2 e fica fora da soma (desconhecido).
+PC_HA_ESCALAS = [f"PC1{l}" for l in "ABCDE"] + [f"HA1{l}" for l in "ABCDEFG"]
 
 def _confirmar_valores(df: pd.DataFrame, colunas, validos) -> None:
     """Para com um erro claro se alguma coluna tiver valores fora de `validos` (NaN é permitido)."""
@@ -68,6 +79,16 @@ def _semanal(dias: pd.Series, minutos: pd.Series) -> pd.Series:
 def _alguma_vez(escala: pd.Series) -> pd.Series:
     """1 se a escala ordinal for > 0 (exposição ou uso), 0 se for 0 ('nunca'), NaN se em falta."""
     return (escala > 0).astype(float).where(escala.notna())
+
+def _escalas_pl(df: pd.DataFrame) -> pd.DataFrame:
+    """As 7 escalas de dificuldade, com cegos e surdos no pior caso (3).
+    O 'Não aplicável' da PL2/PL4 corresponde exatamente a cegos/surdos (verificado);
+    o da PL5 (7 casos) fica NaN, por não haver evidência do valor."""
+    _confirmar_valores(df, PL_ESCALAS, range(4))
+    esc = df[PL_ESCALAS].copy()
+    esc["PL2"] = esc["PL2"].where(df["PL1"] != CEGO, 3.0)
+    esc["PL4"] = esc["PL4"].where(df["PL3"] != SURDO, 3.0)
+    return esc
 
 
 def add_features(df: pd.DataFrame, grupos=GRUPOS) -> pd.DataFrame:
@@ -112,6 +133,21 @@ def add_features(df: pd.DataFrame, grupos=GRUPOS) -> pd.DataFrame:
         anos = df["IN45"] - df["IN47"]
         anos = anos.where(anos >= 0)                 # IN45 < IN47 é incoerente -> NaN
         out["FE_ANOS_A_FUMAR"] = anos.where(ex_fumador, 0.0).where(df["IN43"].notna())
+
+    if "limitacoes" in grupos:
+        esc = _escalas_pl(df)
+        out["FE_PL_SCORE"] = esc.sum(axis=1, min_count=1)
+
+    if "limitacoes_55" in grupos:
+        em_falta = [c for c in PC_HA_ESCALAS if c not in df.columns]
+        if em_falta:
+            raise ValueError("O grupo 'limitacoes_55' usa as PC1/HA1, perguntadas só a quem tem "
+                             "55+ anos, que não existem no modo 'anomalias' (decisão D2). "
+                             "Usar este grupo só no modo 'kaggle'.")
+        _confirmar_valores(df, PC_HA_ESCALAS, range(4))
+        # < 55 anos: nenhuma resposta -> NaN (min_count=1). O pipeline imputa com a
+        # mediana, que é 0 (55% dos 55+ têm 0): verificado a 21/12.
+        out["FE_PC_HA_SCORE"] = df[PC_HA_ESCALAS].sum(axis=1, min_count=1)
 
     return out
 
