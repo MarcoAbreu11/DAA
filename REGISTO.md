@@ -116,5 +116,6 @@ Conclusão: mantém-se a v2 sem features novas. `add_features()` fica disponíve
 |---|---|---|---|---|---|
 | 28/11 | E1_lr_l2_C0.1_None_v1.csv | LR L2 C=0,1 | 0,4503 | 0,45 | Baseline: validar o formato e a relação CV ↔ Kaggle |
 | 01/12 | E1_lr_l1_saga_C0.3_None_v2.csv | LR L1 saga C=0,3 (v2) | 0,4591 | **0,48** | A L1 ganha à L2 em 4/5 folds no CV: confirmar no Kaggle. Confirmado |
+| 22/12 | final_xgb_v2.csv | XGBoost 300 árvores, prof. 4 (v2) | 0,4731 | 0,48 | O XGBoost ganha à LR L1 no CV: deve passar os 0,48. Não confirmado: empata a duas casas decimais |
 
 **Submissão final escolhida:** _a decidir em grupo (31/12), com base no CV._

@@ -28,10 +28,13 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import Pipeline
+from sklearn.svm import SVC
+from xgboost import XGBClassifier
 
 from src.data_prep import VERSION, build_preprocessor, load_xy
 from src.evaluate import CV, evaluate, make_submission
@@ -59,13 +62,21 @@ CANDIDATOS = {
     # nome: (função, autor, descrição, CV Macro F1 conhecido no modo kaggle)
     "lr_l1": (lambda X, s: _lr(X, s, "l1", 0.3), "E1", "LR L1 (saga), C=0,3", 0.4591),
     "lr_l2": (lambda X, s: _lr(X, s, "l2", 0.1, solver="lbfgs"), "E1", "LR L2 (lbfgs), C=0,1", 0.4507),
-    # Exemplos para quando os modelos do E2/E3 estiverem afinados na v2:
-    # "rf":  (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=False)),
-    #                                ("clf", RandomForestClassifier(..., random_state=s))]),
-    #         "E2", "RF afinada", None),
-    # "svm": (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=True)),
-    #                                ("clf", SVC(C=3, gamma=0.003, class_weight="balanced",
-    #                                            random_state=s))]), "E3", "SVM RBF", None),
+    "svm": (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=True)),
+                                   ("clf", SVC(C=3, gamma=0.003, class_weight="balanced",
+                                               cache_size=1000, random_state=s))]),
+            "E3", "SVM RBF, C=3, gamma=0,003", 0.4653),
+    "rf": (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=False)),
+                                  ("clf", RandomForestClassifier(
+                                      n_estimators=200, max_features=0.2, class_weight="balanced",
+                                      random_state=s, n_jobs=-1))]),
+           "E2", "RF 200 árvores, max_feat=0,2", 0.4618),
+    "xgb": (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=False)),
+                                   ("clf", XGBClassifier(
+                                       n_estimators=300, learning_rate=0.05, max_depth=4,
+                                       subsample=0.8, colsample_bytree=0.3, tree_method="hist",
+                                       random_state=s, n_jobs=-1))]),
+            "E2", "XGBoost 300 árvores, prof. 4", 0.4731),
 }
 SEED_FINAL = 42
 

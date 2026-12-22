@@ -44,7 +44,10 @@ def kaggle_scores(registo=Path("REGISTO.md")) -> dict:
 
 
 def describe(name: str) -> dict:
+    name = re.sub(r"_seed\d+$", "", name)          # final_xgb_v2_seed0 -> final_xgb_v2
     autor = name.split("_")[0]
+    if autor == "final":                           # ficheiros do train_final.py
+        autor = {"lr": "E1", "svm": "E3", "rf": "E2", "xgb": "E2"}.get(name.split("_")[1], "?")
     versao = re.search(r"_(v\d+)$", name)
     modo = "anomalias" if "anomalias" in name else ("sem proxies" if "sem_proxies" in name else "kaggle")
     return {"autor": autor, "versao": versao.group(1) if versao else "?", "modo": modo}
@@ -70,7 +73,7 @@ def main():
             "macro_f1": np.mean(folds), "desvio": np.std(folds),
             "acerta": (err == 0).mean(), "erro_le1": (err <= 1).mean(), "erro_ge3": (err >= 3).mean(),
             "folds_comuns": bool(len(fold) == len(ref) and (fold == ref).all()),
-            "kaggle": kag.get(f.stem, np.nan),
+            "kaggle": kag.get(re.sub(r"_seed\d+$", "", f.stem), np.nan),
         })
 
     tab = (pd.DataFrame(rows)

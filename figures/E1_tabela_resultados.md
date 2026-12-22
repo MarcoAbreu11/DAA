@@ -6,26 +6,35 @@ Gerada por `notebooks/E1_07_tabela_resultados.py` a partir de `oof/`. Macro F1 =
 
 | # | Modelo | Autor | Macro F1 | Acerta | Erro ≤ 1 | Erro ≥ 3 | Kaggle |
 |---|---|---|---|---|---|---|---|
-| 1 | `E1_lr_l1_saga_C0.3_None_anomalias_v2` | E1 | 0,3769 ± 0,0071 | 37% | 76% | 9,1% | — |
-| 2 | `E1_lr_l2_lbfgs_C0.1_None_anomalias_v2` | E1 | 0,3731 ± 0,0082 | 36% | 75% | 9,3% | — |
-| 3 | `E1_rf_default_balanced_anomalias_v2` | E1 | 0,3551 ± 0,0056 | 35% | 73% | 10,9% | — |
+| 1 | `final_xgb_anomalias_v2_seed2` | E2 | 0,3979 ± 0,0113 | 38% | 78% | 8,2% | — |
+| 2 | `final_xgb_anomalias_v2_seed1` | E2 | 0,3940 ± 0,0131 | 38% | 78% | 8,2% | — |
+| 3 | `final_xgb_anomalias_v2_seed0` | E2 | 0,3938 ± 0,0103 | 38% | 78% | 7,9% | — |
+| 4 | `E1_lr_l1_saga_C0.3_None_anomalias_v2` | E1 | 0,3769 ± 0,0071 | 37% | 76% | 9,1% | — |
+| 5 | `E1_lr_l2_lbfgs_C0.1_None_anomalias_v2` | E1 | 0,3731 ± 0,0082 | 36% | 75% | 9,3% | — |
+| 6 | `E1_rf_default_balanced_anomalias_v2` | E1 | 0,3551 ± 0,0056 | 35% | 73% | 10,9% | — |
 
 ## data_prep v2 — modo kaggle
 
 | # | Modelo | Autor | Macro F1 | Acerta | Erro ≤ 1 | Erro ≥ 3 | Kaggle |
 |---|---|---|---|---|---|---|---|
-| 1 | `E1_lr_l1_saga_C0.3_None_v2` | E1 | 0,4591 ± 0,0075 | 47% | 85% | 4,2% | 0,48 |
-| 2 | `E1_lr_l2_lbfgs_C0.1_None_v2` | E1 | 0,4507 ± 0,0070 | 46% | 84% | 4,6% | — |
-| 3 | `E1_lr_l2_lbfgs_C0.3_None_v2` | E1 | 0,4440 ± 0,0071 | 45% | 83% | 4,9% | — |
-| 4 | `E1_lr_l2_lbfgs_C0.03_balanced_v2` | E1 | 0,4439 ± 0,0038 | 45% | 83% | 5,2% | — |
-| 5 | `E1_lr_l2_lbfgs_C0.1_balanced_v2` | E1 | 0,4438 ± 0,0089 | 45% | 83% | 5,2% | — |
-| 6 | `E1_lr_l2_lbfgs_C0.03_None_v2` | E1 | 0,4435 ± 0,0037 | 46% | 84% | 4,6% | — |
-| 7 | `E1_lr_l2_lbfgs_C0.3_balanced_v2` | E1 | 0,4400 ± 0,0083 | 45% | 83% | 5,3% | — |
-| 8 | `E1_lr_l2_lbfgs_C0.01_balanced_v2` | E1 | 0,4347 ± 0,0029 | 44% | 82% | 5,8% | — |
-| 9 | `E1_lr_l2_lbfgs_C1.0_None_v2` | E1 | 0,4339 ± 0,0072 | 44% | 83% | 5,1% | — |
-| 10 | `E1_rf_default_balanced_v2` | E1 | 0,4317 ± 0,0058 | 44% | 82% | 5,8% | — |
-| 11 | `E1_lr_l2_lbfgs_C1.0_balanced_v2` | E1 | 0,4292 ± 0,0102 | 44% | 82% | 5,4% | — |
-| 12 | `E1_lr_l2_lbfgs_C0.01_None_v2` | E1 | 0,4291 ± 0,0079 | 45% | 83% | 5,0% | — |
+| 1 | `final_xgb_v2_seed2` | E2 | 0,4774 ± 0,0059 | 49% | 86% | 4,2% | 0,48 |
+| 2 | `final_xgb_v2_seed1` | E2 | 0,4766 ± 0,0093 | 49% | 86% | 4,1% | 0,48 |
+| 3 | `final_xgb_v2_seed0` | E2 | 0,4694 ± 0,0077 | 48% | 86% | 4,2% | 0,48 |
+| 4 | `final_lr_l1_v2_seed2` | E1 | 0,4592 ± 0,0077 | 47% | 85% | 4,2% | — |
+| 5 | `E1_lr_l1_saga_C0.3_None_v2` | E1 | 0,4591 ± 0,0075 | 47% | 85% | 4,2% | 0,48 |
+| 6 | `final_lr_l1_v2_seed1` | E1 | 0,4591 ± 0,0078 | 47% | 85% | 4,2% | — |
+| 7 | `final_lr_l1_v2_seed0` | E1 | 0,4590 ± 0,0077 | 47% | 85% | 4,2% | — |
+| 8 | `E1_lr_l2_lbfgs_C0.1_None_v2` | E1 | 0,4507 ± 0,0070 | 46% | 84% | 4,6% | — |
+| 9 | `E1_lr_l2_lbfgs_C0.3_None_v2` | E1 | 0,4440 ± 0,0071 | 45% | 83% | 4,9% | — |
+| 10 | `E1_lr_l2_lbfgs_C0.03_balanced_v2` | E1 | 0,4439 ± 0,0038 | 45% | 83% | 5,2% | — |
+| 11 | `E1_lr_l2_lbfgs_C0.1_balanced_v2` | E1 | 0,4438 ± 0,0089 | 45% | 83% | 5,2% | — |
+| 12 | `E1_lr_l2_lbfgs_C0.03_None_v2` | E1 | 0,4435 ± 0,0037 | 46% | 84% | 4,6% | — |
+| 13 | `E1_lr_l2_lbfgs_C0.3_balanced_v2` | E1 | 0,4400 ± 0,0083 | 45% | 83% | 5,3% | — |
+| 14 | `E1_lr_l2_lbfgs_C0.01_balanced_v2` | E1 | 0,4347 ± 0,0029 | 44% | 82% | 5,8% | — |
+| 15 | `E1_lr_l2_lbfgs_C1.0_None_v2` | E1 | 0,4339 ± 0,0072 | 44% | 83% | 5,1% | — |
+| 16 | `E1_rf_default_balanced_v2` | E1 | 0,4317 ± 0,0058 | 44% | 82% | 5,8% | — |
+| 17 | `E1_lr_l2_lbfgs_C1.0_balanced_v2` | E1 | 0,4292 ± 0,0102 | 44% | 82% | 5,4% | — |
+| 18 | `E1_lr_l2_lbfgs_C0.01_None_v2` | E1 | 0,4291 ± 0,0079 | 45% | 83% | 5,0% | — |
 
 ## data_prep v1 — modo kaggle
 
@@ -53,11 +62,3 @@ Gerada por `notebooks/E1_07_tabela_resultados.py` a partir de `oof/`. Macro F1 =
 | # | Modelo | Autor | Macro F1 | Acerta | Erro ≤ 1 | Erro ≥ 3 | Kaggle |
 |---|---|---|---|---|---|---|---|
 | 1 | `E1_lr_sem_proxies_v1` | E1 | 0,4244 ± 0,0064 | 43% | 81% | 5,9% | — |
-
-## data_prep ? — modo kaggle
-
-| # | Modelo | Autor | Macro F1 | Acerta | Erro ≤ 1 | Erro ≥ 3 | Kaggle |
-|---|---|---|---|---|---|---|---|
-| 1 | `final_lr_l1_v2_seed2` | final | 0,4592 ± 0,0077 | 47% | 85% | 4,2% | — |
-| 2 | `final_lr_l1_v2_seed1` | final | 0,4591 ± 0,0078 | 47% | 85% | 4,2% | — |
-| 3 | `final_lr_l1_v2_seed0` | final | 0,4590 ± 0,0077 | 47% | 85% | 4,2% | — |
