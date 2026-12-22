@@ -76,7 +76,7 @@ CANDIDATOS = {
                                        n_estimators=300, learning_rate=0.05, max_depth=4,
                                        subsample=0.8, colsample_bytree=0.3, tree_method="hist",
                                        random_state=s, n_jobs=-1))]),
-            "E2", "XGBoost 300 árvores, prof. 4", 0.4731),
+            "E2", "XGBoost 300 árvores, prof. 4", 0.4745),
 }
 SEED_FINAL = 42
 
