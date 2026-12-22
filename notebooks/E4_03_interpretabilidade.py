@@ -3,15 +3,15 @@
 Execução (a partir da raiz do repositório):
     python notebooks/E4_03_interpretabilidade.py
 
-Por defeito usa a Random Forest (v2, modo="anomalias") para:
+Por defeito usa a Random Forest (v2, modo="anomalias", max_features=0.2) para:
 1. Importância por diminuição de impureza (MDI) — top 20 features
 2. Permutation importance (Macro F1) — top 20 features (sem deadlock no WSL)
 3. SHAP global (TreeExplainer) — resumo de impacto médio |SHAP|
 4. SHAP local — explicação de 2 casos anómalos severos (1 'mais velho' e 1 'mais novo')
 5. PDP (Partial Dependence Plots) das 4 features mais importantes
 
-Também cruza as anomalias da RF com as da LR L1 (v2 anomalias) para medir
-o acordo inter-modelos e a taxa de 'Sem resposta'.
+Também cruza as anomalias do modelo final (XGBoost v2 anomalias) com as da
+LR L1 (v2 anomalias) para medir o acordo inter-modelos e a taxa de 'Sem resposta'.
 """
 import sys
 from pathlib import Path
@@ -40,7 +40,7 @@ OUT.mkdir(exist_ok=True)
 
 LABELS = ["15-17", "18-19"] + [f"{a}-{a+4}" for a in range(20, 85, 5)] + ["85+"]
 OOF_LR_ANOM = "E1_lr_l1_saga_C0.3_None_anomalias_v2"
-OOF_RF_ANOM = "E1_rf_default_balanced_anomalias_v2"
+OOF_XGB_ANOM = "final_xgb_anomalias_v2_seed0"
 
 
 def get_feature_names(pre, X):
@@ -53,18 +53,18 @@ def get_feature_names(pre, X):
 
 
 def auditar_anomalias():
-    """Cruza OOF da LR L1 e da RF no modo 'anomalias' e mede 'Sem resposta'."""
+    """Cruza OOF da LR L1 e do XGBoost final no modo 'anomalias' e mede 'Sem resposta'."""
     p_lr = ROOT / "oof" / f"{OOF_LR_ANOM}.csv"
-    p_rf = ROOT / "oof" / f"{OOF_RF_ANOM}.csv"
-    if not (p_lr.exists() and p_rf.exists()):
+    p_xgb = ROOT / "oof" / f"{OOF_XGB_ANOM}.csv"
+    if not (p_lr.exists() and p_xgb.exists()):
         print("[Aviso] OOFs v2 de anomalias não encontrados. A saltar auditoria inter-modelos.")
         return None
 
     lr = pd.read_csv(p_lr)
-    rf = pd.read_csv(p_rf)
+    xgb = pd.read_csv(p_xgb)
     p_cols = [f"prob_{i}" for i in range(16)]
 
-    for df in (lr, rf):
+    for df in (lr, xgb):
         P = df[p_cols].to_numpy()
         df["pred"] = P.argmax(1)
         df["conf"] = P.max(1)
@@ -72,30 +72,30 @@ def auditar_anomalias():
         df["dir"] = np.sign(df["pred"] - df["y_true"])
 
     m = lr[["PID", "y_true", "pred", "conf", "dist", "dir"]].merge(
-        rf[["PID", "pred", "conf", "dist", "dir"]],
+        xgb[["PID", "pred", "conf", "dist", "dir"]],
         on="PID",
-        suffixes=("_lr", "_rf"),
+        suffixes=("_lr", "_xgb"),
     )
     m["anom_lr"] = m["dist_lr"] >= 3
-    m["anom_rf"] = m["dist_rf"] >= 3
-    m["em_ambos"] = m["anom_lr"] & m["anom_rf"]
+    m["anom_xgb"] = m["dist_xgb"] >= 3
+    m["em_ambos"] = m["anom_lr"] & m["anom_xgb"]
 
     # Taxa de 'Sem resposta' nos dados em bruto
     raw_train, _ = load_raw(ROOT / "data")
     raw_train["n_sr"] = (raw_train == SR_CODE).sum(axis=1)
-    
+
     m["PID"] = m["PID"].astype(str)
     raw_train["PID"] = raw_train["PID"].astype(str)
     m = m.merge(raw_train[["PID", "n_sr"]], on="PID", how="left")
 
     print("\n=== Auditoria de Anomalias (v2, modo='anomalias') ===")
     print(f"Anomalias LR L1 (>=3): {m['anom_lr'].sum()} ({m['anom_lr'].mean()*100:.1f}%)")
-    print(f"Anomalias RF    (>=3): {m['anom_rf'].sum()} ({m['anom_rf'].mean()*100:.1f}%)")
+    print(f"Anomalias XGB   (>=3): {m['anom_xgb'].sum()} ({m['anom_xgb'].mean()*100:.1f}%)")
     print(f"Acordo (em ambos):     {m['em_ambos'].sum()}")
     print(f"Média 'Sem resposta':  anomalias (ambos) = {m.loc[m['em_ambos'], 'n_sr'].mean():.2f} "
           f"| restantes = {m.loc[~m['em_ambos'], 'n_sr'].mean():.2f}")
 
-    m[m["anom_rf"] | m["anom_lr"]].sort_values("dist_rf", ascending=False).to_csv(
+    m[m["anom_xgb"] | m["anom_lr"]].sort_values("dist_xgb", ascending=False).to_csv(
         OUT / "E4_anomalias_acordo_v2.csv", index=False
     )
     return m
@@ -116,13 +116,13 @@ def main():
         ("pre", pre),
         ("clf", RandomForestClassifier(
             n_estimators=200,
-            max_features="sqrt",
+            max_features=0.2,
             class_weight="balanced",
             random_state=42,
             n_jobs=-1,
         )),
     ])
-    print("A treinar Random Forest (200 árvores, balanced)...")
+    print("A treinar Random Forest (200 árvores, max_features=0.2, balanced)...")
     pipe.fit(X_tr, y_tr)
 
     X_va_t = pipe.named_steps["pre"].transform(X_va)
@@ -138,7 +138,7 @@ def main():
 
     fig, ax = plt.subplots(figsize=(8, 6))
     top20_mdi.iloc[::-1].plot(kind="barh", ax=ax, color="#2b6cb0")
-    ax.set_title("Top 20 Features — MDI (RF v2, modo='anomalias')")
+    ax.set_title("Top 20 Features — MDI (RF v2, max_features=0.2, anomalias)")
     ax.set_xlabel("Importância (diminuição média de impureza)")
     plt.tight_layout()
     plt.savefig(OUT / "E4_mdi_top20.png", dpi=150)
@@ -161,7 +161,7 @@ def main():
 
     fig, ax = plt.subplots(figsize=(8, 6))
     top20_perm.iloc[::-1].plot(kind="barh", ax=ax, color="#c05621")
-    ax.set_title("Top 20 Features — Permutation Importance (Macro F1, RF v2 anomalias)")
+    ax.set_title("Top 20 Features — Permutation Importance (Macro F1, RF v2 max_features=0.2)")
     ax.set_xlabel("Queda média na Macro F1")
     plt.tight_layout()
     plt.savefig(OUT / "E4_perm_top20.png", dpi=150)
@@ -177,7 +177,7 @@ def main():
             pipe, X_va, features=top4_pdp, target=10,
             kind="average", ax=ax, grid_resolution=20
         )
-        fig.suptitle("PDP — Efeito na probabilidade da classe 60–64 anos (RF v2 anomalias)", y=1.02)
+        fig.suptitle("PDP — Efeito na probabilidade da classe 60–64 anos (RF v2 max_features=0.2)", y=1.02)
         plt.tight_layout()
         plt.savefig(OUT / "E4_pdp_top4.png", dpi=150, bbox_inches="tight")
         plt.close()
@@ -204,7 +204,7 @@ def main():
 
         fig, ax = plt.subplots(figsize=(8, 6))
         shap_imp.iloc[::-1].plot(kind="barh", ax=ax, color="#2f855a")
-        ax.set_title("Top 20 Features — SHAP Global (|valor médio| entre as 16 classes)")
+        ax.set_title("Top 20 Features — SHAP Global (RF v2 max_features=0.2, 16 classes)")
         ax.set_xlabel("Impacto médio absoluto (|SHAP|)")
         plt.tight_layout()
         plt.savefig(OUT / "E4_shap_global_top20.png", dpi=150)
