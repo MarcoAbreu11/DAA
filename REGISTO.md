@@ -47,6 +47,7 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | Logistic Regression | v2 kaggle | **L1**, C=0,3, saga, tol=1e-3 | não | 42 | **0,4591 ± 0,0075** | **0,48** | E1_lr_l1_saga_C0.3_None_v2 | Melhor LR: ganha à L2 em 4/5 folds (+0,008) e no Kaggle (0,48 vs 0,45). 47 min no CV |
 | Logistic Regression | v2 anomalias | L1, C=0,3, saga | não | 42 | 0,3769 ± 0,0071 | — | E1_lr_l1_saga_C0.3_None_anomalias_v2 | +0,004 face à L2 no modo anomalias |
 | Logistic Regression (grelha) | v2 kaggle | L2 lbfgs C∈{0,01…1} × pesos; L1 saga C=0,3 | — | 42 | ver figures/E1_lr_v2_grid.csv | — | — | L2: ótimo em C=0,1 (0,4507). Pesos pioram em todos os C. saga ≈ lbfgs na L2, mas 6× mais lento |
+| Logistic Regression (3 seeds) | v2 kaggle | L1, C=0,3, saga, tol=1e-3 | não | 0, 1, 2 | 0,4591 ± 0,0077 | — | final_lr_l1_v2_seed0 / _seed1 / _seed2 | Robustez: 0,4590 / 0,4591 / 0,4592. Desvio entre seeds 0,0001, muito menor do que entre folds: resultado estável |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
@@ -114,5 +115,6 @@ Conclusão: mantém-se a v2 sem features novas. `add_features()` fica disponíve
 | Data | Ficheiro | Modelo | CV Macro F1 | Public Score | Hipótese |
 |---|---|---|---|---|---|
 | 28/11 | E1_lr_l2_C0.1_None_v1.csv | LR L2 C=0,1 | 0,4503 | 0,45 | Baseline: validar o formato e a relação CV ↔ Kaggle |
+| 01/12 | E1_lr_l1_saga_C0.3_None_v2.csv | LR L1 saga C=0,3 (v2) | 0,4591 | **0,48** | A L1 ganha à L2 em 4/5 folds no CV: confirmar no Kaggle. Confirmado |
 
 **Submissão final escolhida:** _a decidir em grupo (31/12), com base no CV._

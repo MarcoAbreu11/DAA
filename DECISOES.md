@@ -23,6 +23,8 @@ com nova entrada no histórico (no fim).
 | D5 | Validação cruzada | Manter StratifiedKFold (5, seed 42) | ✔ (E1, 29/11) |
 | D6 | Conteúdo do `data_prep` v2 | 7 alterações (tabela D6) | ✔ (E1, 29/11) |
 | D7 | Formato do checkpoint | Repositório + `CHECKPOINT.md` | ✔ (E1, 29/11) |
+| D8 | Escalas por tipo de modelo (v2) | Números nas árvores; one-hot na LR, SVM e MLP | ✔ (E1, 30/11) |
+| D9 | Custo do modo anomalias | −0,078 na LR; −0,077 na RF | registado (E1, 30/11) |
 
 **Ponto de partida (v1):** LR 0,4503 ± 0,0045 em validação cruzada e **0,45 no Kaggle**. A
 validação cruzada prevê bem o score público.
@@ -182,11 +184,14 @@ e o E2 e o E3 voltam a correr os seus modelos.
 | e | IN55–IN59: ficam numéricas, sem cortar os extremos | São quantidades reais, não códigos | E1 | ✔ |
 | f | IN24: casos impossíveis (ex.: 15–17 anos com gravidez em 2003) ficam como estão | Corrigir seria inventar; o E4 avalia-os nas anomalias | E1 | ✔ |
 | g | `load_xy(modo="kaggle" \| "anomalias")`: o modo "anomalias" aplica a D1 e a D2 | Ninguém retira colunas à mão; as duas versões ficam reproduzíveis | E1 | ✔ |
+| h | IN16: as 5 602 células vazias → "Não aplicável" | O vazio quer dizer que não foi ao dentista (ver IN17) | E1 | ✔ |
+| i | Indicadores `_NA` decididos só no treino e aplicados ao teste; sai o `PE9_NA` | Treino e teste ficam sempre com as mesmas colunas | E1 | ✔ |
+| j | AW2_COD e SS1: a escala inclui os valores de topo já convertidos ("181", "6") | O `normalize_codes` muda o nome dessas categorias | E1 | ✔ |
 
 **Ficam como estão:** AW1 ("Não aplicável" = não trabalha) e PA7_NAC/PA8_NAC ("Não aplicável" =
 homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
 
-**Decisão:** **Aprovadas as 7 alterações (a–g).** A v2 é congelada na quinta-feira, 3/12; a partir daí o E2 e o E3 voltam a correr os modelos sobre ela e o `REGISTO.md` passa a indicar `v2`.
+**Decisão:** **Aprovadas as 10 alterações (a–g).** A v2 é congelada na quinta-feira, 3/12; a partir daí o E2 e o E3 voltam a correr os modelos sobre ela e o `REGISTO.md` passa a indicar `v2`.
 
 ### D7. Formato do checkpoint (30/11)
 
@@ -201,6 +206,20 @@ homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
 | Onde o modelo erra, caracterização e plano | E4 | 3 min |
 
 **Decisão:** **Aprovado.** Mostra-se o repositório (`CHECKPOINT.md`, `REGISTO.md`, dicionário final), pela ordem e tempos da tabela. O E4 coordena e fecha com o plano.
+
+### D8. Como as escalas entram em cada tipo de modelo
+
+**Evidência (CV comum, v2):** com as escalas como números, a RF sobe de 0,4209 para 0,4317, mas a LR desce de 0,4503 para 0,4327. Com as escalas em one-hot, a LR fica em 0,4507.
+
+**Porquê:** com números, a LR é obrigada a um efeito em linha reta; as árvores só fazem cortes. Normalizar as colunas 0/1 custava mais 0,007 à LR.
+
+**Decisão:** **Aprovado (E1, 30/11).** Árvores (`scale=False`): escalas como números. LR, SVM e MLP (`scale=True`): escalas em one-hot. As colunas 0/1 nunca são normalizadas.
+
+### D9. Custo do modo "anomalias"
+
+**Evidência (v2):** LR 0,4507 → 0,3731 (−0,078); RF 0,4317 → 0,3551 (−0,077). Na v1, retirar só as variáveis que substituem a idade custava 0,026: cerca de dois terços da perda vêm das perguntas filtradas pela idade.
+
+**Decisão:** **Registado (E1, 30/11).** Confirma a D2: as anomalias calculam-se no modo "anomalias".
 
 ---
 
