@@ -191,7 +191,7 @@ e o E2 e o E3 voltam a correr os seus modelos.
 **Ficam como estão:** AW1 ("Não aplicável" = não trabalha) e PA7_NAC/PA8_NAC ("Não aplicável" =
 homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
 
-**Decisão:** **Aprovadas as 10 alterações (a–g).** A v2 é congelada na quinta-feira, 3/12; a partir daí o E2 e o E3 voltam a correr os modelos sobre ela e o `REGISTO.md` passa a indicar `v2`.
+**Decisão:** **Aprovadas as 10 alterações (a–j).** A v2 é congelada na quinta-feira, 3/12; a partir daí o E2 e o E3 voltam a correr os modelos sobre ela e o `REGISTO.md` passa a indicar `v2`.
 
 ### D7. Formato do checkpoint (30/11)
 
