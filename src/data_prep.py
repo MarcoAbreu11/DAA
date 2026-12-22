@@ -342,7 +342,7 @@ def build_preprocessor(X: pd.DataFrame, scale: bool, ordinal: str = None) -> Col
     scale=False (árvores):      não normaliza nada.
 
     ordinal: como entram as escalas ordenadas (ORDINAL_MAPS).
-      "num":    um número por escala (melhor para as árvores: RF v1 0,4209 -> v2 0,4322).
+      "num":    um número por escala (melhor para as árvores: RF v1 0,4209 -> v2 0,4317).
       "onehot": uma coluna por nível, como na v1 (melhor para a LR: v2 "num" 0,4327 -> 0,4507).
       "both":   as duas coisas.
       None (defeito): "onehot" se scale=True, "num" se scale=False.
