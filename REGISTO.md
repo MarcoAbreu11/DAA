@@ -81,6 +81,34 @@ Regra (definida antes): mantém-se se Δ > 0 e ganhar em ≥ 4/5 folds num model
 Baseline: LR 0,4494 (variação de ±0,001 face ao 0,4503 do E1 por convergência incompleta do lbfgs) | RF 0,4213.
 A repetir na v2 e com a RF afinada, com a mesma regra.
 
+## Ablação de features e seleção (E2) — OFICIAL, v2 kaggle (22/12)
+
+Modelos: LR L2 C=0,1 | SVM RBF C=3, gamma=0,003 | RF 200 árvores, max_features=0,2 | XGB 300 árvores, lr=0,05, prof. 4.
+RF e XGB: média de 3 seeds. Baselines: LR 0,4506 | SVM 0,4653 | RF 0,4618 | XGB 0,4731.
+Regra (definida antes): Δ > 0 e ≥ 4/5 folds em ≥ 3 dos 4 modelos, sem piorar nenhum > 0,002; ou 5/5 num só modelo.
+
+| Teste | ΔLR | ΔSVM | ΔRF | ΔXGB | Passa? |
+|---|---|---|---|---|---|
+| ruído (controlo) | −0,0009 (2/5) | −0,0013 (2/5) | −0,0019 (1/5) | −0,0030 (0/5) | não |
+| imc | +0,0009 (3/5) | −0,0015 (1/5) | +0,0010 (3/5) | −0,0014 (2/5) | não |
+| doencas | +0,0005 (3/5) | −0,0003 (2/5) | −0,0007 (3/5) | +0,0011 (2/5) | não |
+| doencas_sem_alergia | +0,0003 (2/5) | −0,0013 (1/5) | −0,0030 (2/5) | +0,0008 (4/5) | não |
+| atividade | +0,0003 (2/5) | −0,0041 (1/5) | −0,0011 (2/5) | +0,0009 (4/5) | não |
+| tabaco | +0,0010 (2/5) | +0,0002 (2/5) | −0,0028 (2/5) | +0,0025 (4/5) | não |
+| tabaco_proxy | −0,0000 (2/5) | −0,0007 (2/5) | +0,0002 (3/5) | +0,0013 (3/5) | não |
+| limitacoes | +0,0011 (4/5) | −0,0004 (1/5) | −0,0028 (2/5) | +0,0011 (3/5) | não |
+| limitacoes_55 | +0,0004 (2/5) | −0,0000 (3/5) | +0,0001 (2/5) | −0,0004 (1/5) | não |
+| alcool | +0,0012 (4/5) | +0,0011 (3/5) | −0,0020 (1/5) | +0,0004 (4/5) | não |
+| phq8 | −0,0002 (2/5) | −0,0009 (3/5) | −0,0021 (1/5) | +0,0005 (3/5) | não |
+| todas juntas | +0,0014 (4/5) | −0,0029 (2/5) | −0,0014 (3/5) | +0,0007 (3/5) | não |
+| filtro: falta > 90% | −0,0010 (2/5) | −0,0007 (1/5) | −0,0014 (2/5) | −0,0013 (2/5) | não |
+| filtro: dominante > 99% | −0,0009 (2/5) | −0,0008 (1/5) | +0,0013 (2/5) | +0,0011 (3/5) | não |
+| filtro: correlação > 0,95 | −0,0022 (0/5) | −0,0000 (3/5) | +0,0001 (3/5) | −0,0017 (1/5) | não |
+| 3 filtros | −0,0024 (1/5) | −0,0007 (3/5) | −0,0046 (1/5) | −0,0000 (3/5) | não |
+| substituição (53 → 10 resumos) | +0,0032 (3/5) | −0,0042 (2/5) | −0,0005 (2/5) | −0,0002 (2/5) | não |
+
+Conclusão: mantém-se a v2 sem features novas. `add_features()` fica disponível para caracterizar as anomalias.
+
 ## Submissões no Kaggle (máx. 3 por dia)
 
 | Data | Ficheiro | Modelo | CV Macro F1 | Public Score | Hipótese |

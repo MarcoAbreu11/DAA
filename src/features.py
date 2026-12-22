@@ -25,9 +25,9 @@ VERSION_FE = "f1"
 GRUPOS_DISPONIVEIS = ("imc", "doencas", "doencas_sem_alergia", "atividade",
                       "tabaco", "tabaco_proxy", "limitacoes", "limitacoes_55", "alcool", "phq8")
 
-# Grupos por defeito = os que passaram a ablação (regra: Δ > 0 e ≥ 4/5 folds num
-# modelo, sem piorar o outro > 0,002). PRELIMINAR (v1, 29/11): revisto na v2.
-GRUPOS = ("doencas",)
+# Grupos por defeito = os que passaram a ablação oficial (v2, 22/12): nenhum.
+# Continuam disponíveis com grupos=... (testes e caracterização das anomalias).
+GRUPOS = ()
 
 # Features derivadas de variáveis que substituem a idade.
 # Usar SÓ no Kaggle; excluir da análise de anomalias (decisão do grupo, 29/11).
