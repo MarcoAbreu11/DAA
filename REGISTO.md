@@ -48,6 +48,8 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | Logistic Regression | v2 anomalias | L1, C=0,3, saga | não | 42 | 0,3769 ± 0,0071 | — | E1_lr_l1_saga_C0.3_None_anomalias_v2 | +0,004 face à L2 no modo anomalias |
 | Logistic Regression (grelha) | v2 kaggle | L2 lbfgs C∈{0,01…1} × pesos; L1 saga C=0,3 | — | 42 | ver figures/E1_lr_v2_grid.csv | — | — | L2: ótimo em C=0,1 (0,4507). Pesos pioram em todos os C. saga ≈ lbfgs na L2, mas 6× mais lento |
 | Logistic Regression (3 seeds) | v2 kaggle | L1, C=0,3, saga, tol=1e-3 | não | 0, 1, 2 | 0,4591 ± 0,0077 | — | final_lr_l1_v2_seed0 / _seed1 / _seed2 | Robustez: 0,4590 / 0,4591 / 0,4592. Desvio entre seeds 0,0001, muito menor do que entre folds: resultado estável |
+| XGBoost (3 seeds) | v2 kaggle | 300 árvores, lr=0,05, prof. 4, subsample=0,8, colsample=0,3 | não | 0, 1, 2 | **0,4745** ± 0,0076 | 0,48 | final_xgb_v2_seed0 / _seed1 / _seed2 | Melhor modelo no CV. 0,4694 / 0,4766 / 0,4774; desvio entre seeds 0,0036. Kaggle: treino final com seed 42 |
+| XGBoost (3 seeds) | v2 anomalias | idem | não | 0, 1, 2 | 0,3952 ± 0,0116 | — | final_xgb_anomalias_v2_seed0 / _seed1 / _seed2 | Modo anomalias custa −0,079. 0,3938 / 0,3940 / 0,3979 |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
