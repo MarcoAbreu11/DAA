@@ -28,7 +28,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
@@ -58,6 +58,22 @@ def _lr(X, seed, pen, C, solver="saga"):
                      ("clf", LogisticRegression(**kw))])
 
 
+def _mlp(X, seed):
+    """MLP afinado (E3): média de 5 redes, com as seeds seed..seed+4."""
+    from src.mlp import TorchMLP      # aqui dentro: só estes candidatos precisam do torch
+    return Pipeline([("pre", build_preprocessor(X, scale=True)),
+                     ("clf", TorchMLP(hidden_ratio=0.5, n_layers=2, dropout=0.5, optimizer="adam",
+                                      lr=0.00012476394272569445,
+                                      weight_decay=0.006708188643346287, batch_size=512,
+                                      class_weight="balanced", random_state=seed, n_seeds=5))])
+
+
+def _mlp_xgb(X, seed):
+    """Média das probabilidades: metade do MLP, metade de 3 XGBoost (seeds seed..seed+2)."""
+    xgb = [(f"xgb{i}", CANDIDATOS["xgb"][0](X, seed + i)) for i in range(3)]
+    return VotingClassifier([("mlp", _mlp(X, seed))] + xgb, voting="soft", weights=[3, 1, 1, 1])
+
+
 CANDIDATOS = {
     # nome: (função, autor, descrição, CV Macro F1 conhecido no modo kaggle)
     "lr_l1": (lambda X, s: _lr(X, s, "l1", 0.3), "E1", "LR L1 (saga), C=0,3", 0.4591),
@@ -77,6 +93,8 @@ CANDIDATOS = {
                                        subsample=0.8, colsample_bytree=0.3, tree_method="hist",
                                        random_state=s, n_jobs=-1))]),
             "E2", "XGBoost 300 árvores, prof. 4", 0.4745),
+    "mlp": (_mlp, "E3", "MLP 2 camadas, 5 redes", 0.4707),
+    "mlp_xgb": (_mlp_xgb, "E3", "MLP (5 redes) + XGB (3 seeds)", 0.4922),
 }
 SEED_FINAL = 42
 
