@@ -47,7 +47,7 @@ def describe(name: str) -> dict:
     name = re.sub(r"_seed\d+$", "", name)          # final_xgb_v2_seed0 -> final_xgb_v2
     autor = name.split("_")[0]
     if autor == "final":                           # ficheiros do train_final.py
-        autor = {"lr": "E1", "svm": "E3", "rf": "E2", "xgb": "E2", "mlp": "E3"}.get(name.split("_")[1], "?")
+        autor = {"lr": "E1", "svm": "E3", "mlp": "E3", "rf": "E2", "xgb": "E2", "mlp": "E3"}.get(name.split("_")[1], "?")
     versao = re.search(r"_(v\d+)$", name)
     modo = "anomalias" if "anomalias" in name else ("sem proxies" if "sem_proxies" in name else "kaggle")
     return {"autor": autor, "versao": versao.group(1) if versao else "?", "modo": modo}
