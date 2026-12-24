@@ -25,6 +25,7 @@ com nova entrada no histórico (no fim).
 | D7 | Formato do checkpoint | Repositório + `CHECKPOINT.md` | ✔ (E1, 29/11) |
 | D8 | Escalas por tipo de modelo (v2) | Números nas árvores; one-hot na LR, SVM e MLP | ✔ (E1, 30/11) |
 | D9 | Custo do modo anomalias | −0,078 na LR; −0,077 na RF | registado (E1, 30/11) |
+| D10 | Modelo final | Ensemble MLP + XGBoost afinado; XGBoost no modo "anomalias" | ✔ (grupo, 24/12) |
 
 **Ponto de partida (v1):** LR 0,4503 ± 0,0045 em validação cruzada e **0,45 no Kaggle**. A
 validação cruzada prevê bem o score público.
@@ -220,6 +221,12 @@ homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
 **Evidência (v2):** LR 0,4507 → 0,3731 (−0,078); RF 0,4317 → 0,3551 (−0,077). Na v1, retirar só as variáveis que substituem a idade custava 0,026: cerca de dois terços da perda vêm das perguntas filtradas pela idade.
 
 **Decisão:** **Registado (E1, 30/11).** Confirma a D2: as anomalias calculam-se no modo "anomalias".
+
+### D10. Modelo final
+
+**Evidência (v2, CV comum):** ensemble MLP + XGBoost 0,4956 | XGBoost 0,4748 | MLP 0,4707 | RF 0,4676 | SVM RBF 0,4668 | LR L1 0,4591. Kaggle do ensemble: 0,48 (0,49 com a configuração anterior do XGBoost).
+
+**Decisão (24/12, grupo):** **Kaggle:** ensemble `mlp_xgb`, escolhido pelo CV e não pelo score público. **Anomalias:** XGBoost no modo "anomalias" (0,3963). O XGBoost usa os hiperparâmetros do tuning do E2, para o modelo final vir diretamente da pesquisa; o ganho face à configuração anterior está dentro do ruído.
 
 ---
 

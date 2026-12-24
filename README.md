@@ -1,7 +1,7 @@
 # DAA 2026/27: previsão do grupo etário e anomalias de perfil
 
-**Modelo final proposto (Kaggle):** ensemble MLP + XGBoost, data_prep v2. Macro F1 no CV: 0,4922. Kaggle: 0,49.
-**Anomalias:** XGBoost no modo "anomalias". Macro F1 no CV: 0,3952 (média de 3 seeds).
+**Modelo final proposto (Kaggle):** ensemble MLP + XGBoost, data_prep v2. Macro F1 no CV: 0,4956. Kaggle: 0,48.
+**Anomalias:** XGBoost no modo "anomalias". Macro F1 no CV: 0,3963 (média de 3 seeds).
 
 ## Instalação
 ```bash

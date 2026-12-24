@@ -84,17 +84,19 @@ CANDIDATOS = {
             "E3", "SVM RBF, C=3, gamma=0,003", 0.4653),
     "rf": (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=False)),
                                   ("clf", RandomForestClassifier(
-                                      n_estimators=200, max_features=0.2, class_weight="balanced",
+                                      n_estimators=666, max_features=0.319, min_samples_leaf=2,
+                                      class_weight="balanced",
                                       random_state=s, n_jobs=-1))]),
-           "E2", "RF 200 árvores, max_feat=0,2", 0.4618),
+           "E2", "RF afinada, 666 árvores", 0.4676),
     "xgb": (lambda X, s: Pipeline([("pre", build_preprocessor(X, scale=False)),
                                    ("clf", XGBClassifier(
-                                       n_estimators=300, learning_rate=0.05, max_depth=4,
-                                       subsample=0.8, colsample_bytree=0.3, tree_method="hist",
+                                       n_estimators=710, learning_rate=0.0285, max_depth=3,
+                                       subsample=0.858, colsample_bytree=0.296, reg_lambda=1.15,
+                                       tree_method="hist",
                                        random_state=s, n_jobs=-1))]),
-            "E2", "XGBoost 300 árvores, prof. 4", 0.4745),
+            "E2", "XGBoost afinado, 710 árvores", 0.4748),
     "mlp": (_mlp, "E3", "MLP 2 camadas, 5 redes", 0.4707),
-    "mlp_xgb": (_mlp_xgb, "E3", "MLP (5 redes) + XGB (3 seeds)", 0.4922),
+    "mlp_xgb": (_mlp_xgb, "E3", "MLP (5 redes) + XGB (3 seeds)", 0.4956),
 }
 SEED_FINAL = 42
 

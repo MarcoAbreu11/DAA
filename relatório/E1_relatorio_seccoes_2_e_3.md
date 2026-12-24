@@ -122,7 +122,7 @@ A Regressão Logística L1 acerta no grupo exato em 47% dos casos e fica a um gr
 | Regressão Logística L2 | 0,4507 | 0,3731 | −0,078 |
 | Regressão Logística L1 | 0,4591 | 0,3769 | −0,082 |
 | Random Forest (100 árvores) | 0,4317 | 0,3551 | −0,077 |
-| XGBoost (média de 3 seeds) | 0,4745 | 0,3952 | −0,079 |
+| XGBoost (média de 3 seeds) | 0,4748 | 0,3963 | −0,079 |
 
 A perda é semelhante nos quatro modelos, cerca de 0,08 (Tabela 4). Numa experiência anterior, com a primeira versão dos dados, retirar apenas sete variáveis que substituem a idade custou 0,026.[^1] A maior parte da perda parece, portanto, vir das perguntas filtradas: os modelos usavam a estrutura do questionário para estimar a idade. Por esse motivo, as anomalias da secção 9 são calculadas apenas no modo “anomalias”.
 

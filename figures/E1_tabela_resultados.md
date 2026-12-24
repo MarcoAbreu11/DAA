@@ -6,9 +6,9 @@ Gerada por `notebooks/E1_07_tabela_resultados.py` a partir de `oof/`. Macro F1 =
 
 | # | Modelo | Autor | Macro F1 | Acerta | Erro ≤ 1 | Erro ≥ 3 | Kaggle |
 |---|---|---|---|---|---|---|---|
-| 1 | `final_xgb_anomalias_v2_seed2` | E2 | 0,3979 ± 0,0113 | 38% | 78% | 8,2% | — |
-| 2 | `final_xgb_anomalias_v2_seed1` | E2 | 0,3940 ± 0,0131 | 38% | 78% | 8,2% | — |
-| 3 | `final_xgb_anomalias_v2_seed0` | E2 | 0,3938 ± 0,0103 | 38% | 78% | 7,9% | — |
+| 1 | `final_xgb_anomalias_v2_seed2` | E2 | 0,3986 ± 0,0123 | 39% | 78% | 8,3% | — |
+| 2 | `final_xgb_anomalias_v2_seed1` | E2 | 0,3959 ± 0,0110 | 39% | 77% | 8,4% | — |
+| 3 | `final_xgb_anomalias_v2_seed0` | E2 | 0,3944 ± 0,0091 | 38% | 78% | 8,4% | — |
 | 4 | `E1_lr_l1_saga_C0.3_None_anomalias_v2` | E1 | 0,3769 ± 0,0071 | 37% | 76% | 9,1% | — |
 | 5 | `E1_lr_l2_lbfgs_C0.1_None_anomalias_v2` | E1 | 0,3731 ± 0,0082 | 36% | 75% | 9,3% | — |
 | 6 | `E1_rf_default_balanced_anomalias_v2` | E1 | 0,3551 ± 0,0056 | 35% | 73% | 10,9% | — |
@@ -17,14 +17,14 @@ Gerada por `notebooks/E1_07_tabela_resultados.py` a partir de `oof/`. Macro F1 =
 
 | # | Modelo | Autor | Macro F1 | Acerta | Erro ≤ 1 | Erro ≥ 3 | Kaggle |
 |---|---|---|---|---|---|---|---|
-| 1 | `final_mlp_xgb_v2_seed42` | E3 | 0,4922 ± 0,0055 | 50% | 88% | 3,2% | 0,49 |
+| 1 | `final_mlp_xgb_v2_seed42` | E3 | 0,4956 ± 0,0083 | 50% | 88% | 3,4% | 0,48 |
 | 2 | `E3_xgb_rs_c16_v2_seed2` | E3 | 0,4779 ± 0,0106 | 49% | 86% | 4,3% | — |
-| 3 | `final_xgb_v2_seed2` | E2 | 0,4774 ± 0,0059 | 49% | 86% | 4,2% | 0,48 |
-| 4 | `E3_xgb_rs_c16_v2_seed1` | E3 | 0,4767 ± 0,0092 | 48% | 85% | 4,2% | — |
-| 5 | `final_xgb_v2_seed1` | E2 | 0,4766 ± 0,0093 | 49% | 86% | 4,1% | 0,48 |
-| 6 | `E3_xgb_rs_c16_v2_seed0` | E3 | 0,4764 ± 0,0098 | 48% | 85% | 4,4% | — |
-| 7 | `E3_mlp_rs_adam_h0.5x2_lr1e-04_wd7e-03_do0.5_b512_5seeds_v2` | E3 | 0,4707 ± 0,0074 | 47% | 87% | 3,6% | — |
-| 8 | `final_xgb_v2_seed0` | E2 | 0,4694 ± 0,0077 | 48% | 86% | 4,2% | 0,48 |
+| 3 | `E3_xgb_rs_c16_v2_seed1` | E3 | 0,4767 ± 0,0092 | 48% | 85% | 4,2% | — |
+| 4 | `E3_xgb_rs_c16_v2_seed0` | E3 | 0,4764 ± 0,0098 | 48% | 85% | 4,4% | — |
+| 5 | `final_xgb_v2_seed1` | E2 | 0,4760 ± 0,0109 | 49% | 86% | 4,3% | — |
+| 6 | `final_xgb_v2_seed2` | E2 | 0,4749 ± 0,0100 | 48% | 86% | 4,3% | — |
+| 7 | `final_xgb_v2_seed0` | E2 | 0,4733 ± 0,0098 | 48% | 86% | 4,2% | — |
+| 8 | `E3_mlp_rs_adam_h0.5x2_lr1e-04_wd7e-03_do0.5_b512_5seeds_v2` | E3 | 0,4707 ± 0,0074 | 47% | 87% | 3,6% | — |
 | 9 | `E3_mlp_rs_adam_h0.5x2_lr1e-04_wd7e-03_do0.5_b512_v2` | E3 | 0,4674 ± 0,0055 | 47% | 86% | 3,5% | — |
 | 10 | `final_lr_l1_v2_seed2` | E1 | 0,4592 ± 0,0077 | 47% | 85% | 4,2% | — |
 | 11 | `E1_lr_l1_saga_C0.3_None_v2` | E1 | 0,4591 ± 0,0075 | 47% | 85% | 4,2% | 0,48 |
