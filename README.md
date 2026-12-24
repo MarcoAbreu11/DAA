@@ -5,15 +5,18 @@
 
 ## Instalação
 ```bash
-conda create -n daa python=3.12
+conda create -n daa python=3.11
 conda activate daa
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 Colocar `train.csv` e `test_X.csv` na pasta `data/` (não vai para o repositório).
 
 ## Reproduzir (a partir da raiz do repositório)
 ```bash
-python -m src.train_final xgb                                # modelo e submissão final
+python -m src.train_final mlp_xgb                            # modelo e submissão final
+python -m src.train_final mlp_xgb --seeds 42                 # CV do ensemble
+python -m src.train_final xgb                                # XGBoost sozinho
 python -m src.train_final xgb --seeds 0 1 2                  # CV, modo kaggle
 python -m src.train_final xgb --modo anomalias --seeds 0 1 2 # CV, modo anomalias
 python -m notebooks.E1_07_tabela_resultados                  # tabela global
