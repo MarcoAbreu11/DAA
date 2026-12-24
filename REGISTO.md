@@ -47,6 +47,7 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | Logistic Regression | v2 kaggle | **L1**, C=0,3, saga, tol=1e-3 | não | 42 | **0,4591 ± 0,0075** | **0,48** | E1_lr_l1_saga_C0.3_None_v2 | Melhor LR: ganha à L2 em 4/5 folds (+0,008) e no Kaggle (0,48 vs 0,45). 47 min no CV |
 | Logistic Regression | v2 anomalias | L1, C=0,3, saga | não | 42 | 0,3769 ± 0,0071 | — | E1_lr_l1_saga_C0.3_None_anomalias_v2 | +0,004 face à L2 no modo anomalias |
 | Logistic Regression (grelha) | v2 kaggle | L2 lbfgs C∈{0,01…1} × pesos; L1 saga C=0,3 | — | 42 | ver figures/E1_lr_v2_grid.csv | — | — | L2: ótimo em C=0,1 (0,4507). Pesos pioram em todos os C. saga ≈ lbfgs na L2, mas 6× mais lento |
+<<<<<<< Updated upstream
 | Logistic Regression (3 seeds) | v2 kaggle | L1, C=0,3, saga, tol=1e-3 | não | 0, 1, 2 | 0,4591 ± 0,0077 | — | final_lr_l1_v2_seed0 / _seed1 / _seed2 | Robustez: 0,4590 / 0,4591 / 0,4592. Desvio entre seeds 0,0001, muito menor do que entre folds: resultado estável |
 | XGBoost (3 seeds) | v2 kaggle | 300 árvores, lr=0,05, prof. 4, subsample=0,8, colsample=0,3 | não | 0, 1, 2 | **0,4745** ± 0,0076 | 0,48 | final_xgb_v2_seed0 / _seed1 / _seed2 | Melhor modelo no CV. 0,4694 / 0,4766 / 0,4774; desvio entre seeds 0,0036. Kaggle: treino final com seed 42 |
 | XGBoost (3 seeds) | v2 anomalias | idem | não | 0, 1, 2 | 0,3952 ± 0,0116 | — | final_xgb_anomalias_v2_seed0 / _seed1 / _seed2 | Modo anomalias custa −0,079. 0,3938 / 0,3940 / 0,3979 |
@@ -69,6 +70,9 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | XGBoost afinado (3 seeds) | v2 kaggle | 450 árvores, lr=0,12, prof. 2, subsample=0,95, colsample=0,09, min_child_weight=2,9, reg_lambda=1,8 | não | 0, 1, 2 | 0,4770 ± 0,0099 | — | E3_xgb_rs_c16_v2_seed0 / _seed1 / _seed2 | +0,0038 face à do E2 no mesmo ambiente (0,4732), 4/5 folds, mas é a melhor de 61: dentro do ruído. As outras duas finalistas empatam (0,4738 e 0,4724) (notebooks/E3_10_xgb_final.py, tuning/E3_xgb_final_v2.csv) |
 | Soft voting: MLP (5 redes) + XGBoost (3 seeds) | v2 kaggle | média simples das probabilidades OOF; XGBoost do E2 | — | MLP 42–46; XGB 0, 1, 2 | **0,4925 ± 0,0093** | — | — | Melhor resultado no CV. Com o XGBoost afinado: 0,4904 ± 0,0033 (ganha em 2/5 folds). **Decisão: manter a configuração do E2.** Com as OOF final_xgb_v2 do E1: 0,4919 ± 0,0052 (tuning/E3_xgb_final_v2.csv) |
 | **Ensemble final `mlp_xgb`** | v2 kaggle | VotingClassifier soft: MLP afinado (5 redes, peso ½) + 3 XGBoost do E2 (peso ½) | balanced no MLP | 42 (redes 42–46; XGB 42–44) | **0,4922 ± 0,0055** | por submeter | final_mlp_xgb_v2_seed42 | CV com o código do treino final (`python -m src.train_final mlp_xgb`). Ganha ao XGBoost (média de 3 seeds, 0,4771) em 5/5 folds. Acerta 50%, erro ≤ 1 grupo 87,5%, erro ≥ 3 grupos 3,2%. Treino completo 357 s com 6 núcleos. Submissão: submissions/final_mlp_xgb_v2.csv, 79% igual à do XGBoost |
+=======
+| XGBoost: pesquisa aleatória (E2) | v2 kaggle | 710 árvores, lr=0,0285, prof. 3, subsample=0,858, colsample=0,296, reg_lambda=1,15 | não | 0, 1, 2 | 0,4775 ± 0,0093 | — | — | Melhor de 40 config., confirmada com 3 seeds: +0,004 face à da ablação (4/5 folds). Pesos −0,0022 (2/5). Coincide com a pesquisa do E3 (0,4770): patamar de ≈ 0,477. Mantém-se a config. da ablação no ensemble |
+>>>>>>> Stashed changes
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
