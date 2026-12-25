@@ -1,0 +1,11 @@
+modelo,divisao,sem,com,delta,folds
+xgb,original,0.4769,0.4765,-0.0005,3/5
+xgb,seed7,0.4725,0.4671,-0.0054,1/5
+rf,original,0.4661,0.4701,0.004,5/5
+rf,seed7,0.4651,0.4656,0.0005,3/5
+mlp,original,0.4718,0.4729,0.0011,3/5
+mlp,seed7,0.4664,0.4701,0.0037,4/5
+mlp+xgb,original,0.4922,0.495,0.0028,4/5
+mlp+xgb,seed7,0.4896,0.4913,0.0017,3/5
+mlp+xgb+rf,original,0.4966,0.4987,0.0021,3/5
+mlp+xgb+rf,seed7,0.4953,0.4936,-0.0018,2/5

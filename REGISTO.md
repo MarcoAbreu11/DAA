@@ -137,6 +137,19 @@ Regra (definida antes): Δ > 0 e ≥ 4/5 folds em ≥ 3 dos 4 modelos, sem piora
 
 Conclusão: mantém-se a v2 sem features novas. `add_features()` fica disponível para caracterizar as anomalias.
 
+### Última iteração (24–25/12): ensemble MLP + XGB + RF com as configurações finais
+12 variantes (9 grupos, todas juntas, substituição, 3 filtros) aplicadas aos três modelos ou a um só: 48 testes.
+Regra: Δ > 0 e 5/5 folds no ensemble, com confirmação numa divisão nova (seed 7, ≥ 4/5).
+- Uma candidata: tabaco só na RF (+0,0014, 5/5). Não confirmou: −0,0022 (2/5) → rejeitada.
+- RF no ensemble (pesos iguais): +0,0084 (4/5) na divisão nova, mas −0,0003 (3/5) nas OOF oficiais → em avaliação pelo E3.
+Conclusão: v2 sem features novas. Features e seleção fechadas.
+
+### Posição no agregado (25/12): últimos dois dígitos do HHID
+Hipótese: a posição da pessoa no agregado (1, 2, 3, 4+) ajuda a prever a idade (classe média 9,7 / 8,4 / 3,5 nas posições 1 / 2 / 3).
+Regra: MLP + XGB com Δ > 0 e ≥ 4/5 folds nas duas divisões.
+- Folds originais: +0,0028 (4/5). Divisão nova (seed 7): +0,0017 (3/5) → rejeitada.
+Conclusão: a v2 já capta quase toda esta informação. Modelação do E2 fechada (tuning/E2_ordem_v2.csv).
+
 ## Submissões no Kaggle (máx. 3 por dia)
 
 | Data | Ficheiro | Modelo | CV Macro F1 | Public Score | Hipótese |
