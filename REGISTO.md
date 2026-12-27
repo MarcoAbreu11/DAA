@@ -77,6 +77,8 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | Árvore de decisão: GridSearch e poda (E2) | v2 kaggle | ccp_alpha=0,000428 (124 folhas, prof. 14) | não | 0, 1, 2 | 0,4086 ± 0,0085 | — | — | **Configuração final do E2.** +0,036 face ao defeito (0,3725, 3207 folhas; 5/5 folds). Empata com o GridSearch (0,4089, 330 folhas): escolhida por ser mais simples |
 | **Soft voting com pesos: MLP + XGBoost + RF** | v2 kaggle | pesos 0,3 / 0,4 / 0,3; MLP afinado (5 redes), XGB e RF afinados do E2 (3 seeds cada) | balanced no MLP e na RF | MLP 42–46; XGB e RF 0, 1, 2 | **0,4967 ± 0,0066** | — | — | +0,0038 (5/5 folds) face a MLP + XGB com pesos iguais (0,4929), com os pesos escolhidos em 4 folds e medidos no 5.º. Confirmado na divisão nova (seed 7), mas o ganho depende das seeds: ver a linha seguinte (notebooks/E3_14_ensemble_rf.py, tuning/E3_ensemble_rf_v2.csv) |
 | Ensemble `mlp_xgb_rf` (código final) | v2 kaggle | VotingClassifier soft: MLP afinado (5 redes, peso 0,3) + 3 XGBoost (0,4) + 3 RF (0,3) | balanced no MLP e na RF | 42 (redes 42–46; XGB e RF 42–44) | **0,4950 ± 0,0047** | — | final_mlp_xgb_rf_v2_seed42 | CV com o código do treino final. **Empata com o `mlp_xgb` com as mesmas seeds** (0,4956): −0,0005 (2/5). Acerta 50%, erro ≤ 1 grupo 87,3%, erro ≥ 3 grupos 3,6%. Treino completo 288 s com 8 threads; modelo com 1,45 GB (`mlp_xgb`: 30 MB). Submissão gerada e não submetida: submissions/final_mlp_xgb_rf_v2.csv, 89% igual à do `mlp_xgb` |
+| MLP ordinal (cumulativo), média de 5 redes | v2 kaggle | parâmetros do MLP afinado; 15 saídas P(classe > k) com BCE, em vez de softmax | balanced | 42–46 | 0,4681 ± 0,0074 | — | E3_mlp_ordinal_5seeds_v2 | Sozinho não ganha ao MLP atual (0,4707), mas erra menos por ≥ 3 grupos (2,8%) e combina melhor no ensemble (src/mlp.py, `TorchMLPOrdinal`) |
+| **MLP ordinal + XGBoost + RF, com suavização de 30%** | v2 kaggle | pesos 0,3 / 0,4 / 0,3; suavização pelos grupos vizinhos (src/suavizacao.py) | balanced no MLP e na RF | redes 42–46; XGB e RF 0, 1, 2 | 0,5078 ± 0,0085 (seed 42); **0,5055 ± 0,0083 (seed 99)** | — | seed99/MLP_ordinal, XGB, RF | **Passou o teste final** contra o mesmo ensemble com o MLP atual (0,4979): +0,0076 (5/5). O valor a citar é o da seed 99: a divisão 42 foi usada na procura e é otimista (notebooks/E3_16_teste_final_seed99.py) |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
@@ -178,6 +180,52 @@ Pesos e meta-modelo escolhidos em 4 folds e medidos no 5.º. Se várias confirma
 
 Conclusão: pela regra definida, passa MLP + XGB + RF com pesos 0,3/0,4/0,3. O ganho real deve andar por +0,002, abaixo da variação entre seeds: na prática é um empate com o `mlp_xgb`.
 O candidato `mlp_xgb_rf` está em `src/train_final.py`. O modelo final (D10) fica para o grupo decidir.
+
+### Ordem das classes: suavização e MLP ordinal (E3)
+Ideia: as classes são idades por ordem, mas os modelos tratam-nas como 16 categorias soltas.
+- **Suavização:** antes do argmax, soma-se a cada grupo 30% da probabilidade dos dois grupos vizinhos. Não treina nada nem usa o alvo.
+- **MLP ordinal:** a mesma rede responde a 15 perguntas "a classe é maior do que k?".
+
+**Procura (divisões 42 e 7).** Referência: MLP + XGB com pesos iguais, sem suavização.
+
+| Contagem | N.º |
+|---|---|
+| Modelos novos treinados (5 XGBoost ordinais, MLP ordinal, RF ordinal, XGBoost com alvo suave, CatBoost, LightGBM) | 10 |
+| Configurações comparadas uma a uma (mistura × regra de decisão), mais 1 referência e 24 controlos com a referência retreinada | 239 |
+| Configurações percorridas por grelhas automáticas (pesos × fração) | 1731 |
+| Candidatos levados às divisões de confirmação | 5 |
+
+Lista completa, com o Macro F1 de cada uma: tuning/E3_variantes_ordem_v2.csv (1995 linhas). Fora da lista: um MLP com alvo suave e um ExtraTrees, vistos só no fold 0. O CatBoost e o LightGBM não estão no requirements.txt e não são usados.
+Não ajudaram: multiplicadores por classe, correção pelo prior, média geométrica, mediana, alvo suave no XGBoost e CatBoost no ensemble.
+
+**Confirmação (divisões 2026 e 11, nunca usadas).** Candidatos fixados antes de treinar. Regra: Δ > 0 e ≥ 4/5 folds nas duas.
+
+| Candidato (todos com suavização) | Seed 2026 (ref. 0,4930) | Seed 11 (ref. 0,4966) | Passa? |
+|---|---|---|---|
+| MLP + XGB | +0,0057 (4/5) | +0,0038 (5/5) | sim |
+| MLP + XGB + RF (0,3/0,4/0,3) | +0,0064 (4/5) | +0,0022 (4/5) | sim |
+| MLP ordinal + XGB | +0,0085 (4/5) | +0,0020 (3/5) | não |
+| MLP ordinal + XGB + RF (0,3/0,4/0,3) | +0,0131 (5/5) | +0,0079 (3/5) | não |
+| Média de 5 modelos (com XGBoost ordinal) | +0,0131 (5/5) | +0,0062 (3/5) | não |
+
+O ganho médio do MLP ordinal + XGB + RF cai de +0,017 na procura para +0,010 na confirmação: é o otimismo de escolher entre muitas variantes.
+
+**Teste final (divisão 99, corrido uma só vez).** Regra do grupo: B entra se Δ > 0 e ≥ 4/5 folds, ou Δ > 0,0040 e ≥ 3/5, face a A. Só muda o MLP; XGB, RF, pesos e suavização são iguais.
+
+| Fold | A: MLP atual + XGB + RF | B: MLP ordinal + XGB + RF | Δ |
+|---|---|---|---|
+| 0 | 0,4893 | 0,4946 | +0,0053 |
+| 1 | 0,4977 | 0,4984 | +0,0008 |
+| 2 | 0,4999 | 0,5116 | +0,0117 |
+| 3 | 0,4894 | 0,5054 | +0,0160 |
+| 4 | 0,5131 | 0,5174 | +0,0043 |
+| **Média** | **0,4979 ± 0,0087** | **0,5055 ± 0,0083** | **+0,0076 (5/5)** |
+
+- IC 95% (bootstrap) de B − A: [+0,0025; +0,0133]. Erro ≥ 3 grupos: A 2,8%, B 2,6%.
+- Todas as divisões usam as mesmas pessoas: confirmam face à divisão dos folds, não com dados novos.
+- O treino em CPU tem ruído numérico: repetir pode mudar ligeiramente as probabilidades do MLP (99,6% das classes iguais no MLP atual e 98,3% no ordinal, num ensaio na divisão 2026).
+
+**Conclusão: entra B (MLP ordinal + XGB + RF, 0,3/0,4/0,3, suavização de 30%).** Sem mais testes. OOF em oof/seed7, seed11, seed2026 e seed99 (mesma ordem do train.csv).
 
 ## Submissões no Kaggle (máx. 3 por dia)
 
