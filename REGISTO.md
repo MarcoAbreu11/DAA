@@ -75,6 +75,8 @@ Todas as experiências usam o CV comum: `StratifiedKFold(n_splits=5, shuffle=Tru
 | XGBoost: pesquisa aleatória (E2) | v2 kaggle | 710 árvores, lr=0,0285, prof. 3, subsample=0,858, colsample=0,296, reg_lambda=1,15 | não | 0, 1, 2 | 0,4775 ± 0,0093 | — | — | Melhor de 40 config., confirmada com 3 seeds: +0,004 face à da ablação (4/5 folds). Pesos −0,0022 (2/5). Coincide com a pesquisa do E3 (0,4770): patamar de ≈ 0,477. **Configuração final do E2.** No ensemble com o MLP empata com a da ablação (0,4923 vs 0,4919); a proposta de troca aguarda o grupo |
 | Random Forest: pesquisa aleatória (E2) | v2 kaggle | 666 árvores, max_features=0,319, min_samples_leaf=2, prof. livre | balanced | 0, 1, 2 | 0,4676 ± 0,0038 | — | — | **Configuração final do E2.** Melhor de 40 config., confirmada com 3 seeds: +0,006 face à da ablação (5/5 folds). Pesos +0,0086 (4/5). OOB ≈ 0,469, coerente com o CV |
 | Árvore de decisão: GridSearch e poda (E2) | v2 kaggle | ccp_alpha=0,000428 (124 folhas, prof. 14) | não | 0, 1, 2 | 0,4086 ± 0,0085 | — | — | **Configuração final do E2.** +0,036 face ao defeito (0,3725, 3207 folhas; 5/5 folds). Empata com o GridSearch (0,4089, 330 folhas): escolhida por ser mais simples |
+| **Soft voting com pesos: MLP + XGBoost + RF** | v2 kaggle | pesos 0,3 / 0,4 / 0,3; MLP afinado (5 redes), XGB e RF afinados do E2 (3 seeds cada) | balanced no MLP e na RF | MLP 42–46; XGB e RF 0, 1, 2 | **0,4967 ± 0,0066** | — | — | +0,0038 (5/5 folds) face a MLP + XGB com pesos iguais (0,4929), com os pesos escolhidos em 4 folds e medidos no 5.º. Confirmado na divisão nova (seed 7), mas o ganho depende das seeds: ver a linha seguinte (notebooks/E3_14_ensemble_rf.py, tuning/E3_ensemble_rf_v2.csv) |
+| Ensemble `mlp_xgb_rf` (código final) | v2 kaggle | VotingClassifier soft: MLP afinado (5 redes, peso 0,3) + 3 XGBoost (0,4) + 3 RF (0,3) | balanced no MLP e na RF | 42 (redes 42–46; XGB e RF 42–44) | **0,4950 ± 0,0047** | — | final_mlp_xgb_rf_v2_seed42 | CV com o código do treino final. **Empata com o `mlp_xgb` com as mesmas seeds** (0,4956): −0,0005 (2/5). Acerta 50%, erro ≤ 1 grupo 87,3%, erro ≥ 3 grupos 3,6%. Treino completo 288 s com 8 threads; modelo com 1,45 GB (`mlp_xgb`: 30 MB). Submissão gerada e não submetida: submissions/final_mlp_xgb_rf_v2.csv, 89% igual à do `mlp_xgb` |
 
 ## Ablação das variáveis que substituem a idade (LR, v1)
 
@@ -149,6 +151,33 @@ Hipótese: a posição da pessoa no agregado (1, 2, 3, 4+) ajuda a prever a idad
 Regra: MLP + XGB com Δ > 0 e ≥ 4/5 folds nas duas divisões.
 - Folds originais: +0,0028 (4/5). Divisão nova (seed 7): +0,0017 (3/5) → rejeitada.
 Conclusão: a v2 já capta quase toda esta informação. Modelação do E2 fechada (tuning/E2_ordem_v2.csv).
+
+### RF no ensemble: pesos iguais, pesos ajustados e stacking (E3)
+Pergunta: a RF afinada melhora o MLP + XGB? Sem treinar nada: OOF do MLP (5 redes) e médias das 3 seeds de `final_xgb_v2` e `final_rf_v2`.
+Regra (definida antes): Δ > 0 e ≥ 4/5 folds face a MLP + XGB com pesos iguais; o que passar repete-se na divisão nova (seed 7).
+Pesos e meta-modelo escolhidos em 4 folds e medidos no 5.º. Se várias confirmarem, fica a mais simples.
+
+| Abordagem (MLP + XGB + RF) | Folds originais (ref. 0,4929) | Divisão nova, seed 7 (ref. 0,4890) | Resultado |
+|---|---|---|---|
+| 1. Pesos iguais | −0,0003 (3/5) | — | não passa |
+| 2. Pesos ajustados | **+0,0038 (5/5)** | **+0,0082 (5/5)** | **confirmada** |
+| 3. Stacking (LR L2 sobre log-probabilidades) | +0,0071 (5/5) | +0,0033 (3/5) | não confirma |
+| Controlo: pesos ajustados, sem RF | 0,0000 (escolhe 0,5/0,5) | — | o ganho vem da RF |
+| Controlo: stacking, sem RF | +0,0027 (3/5) | — | não passa |
+
+- Pesos MLP/XGB/RF escolhidos: 0,3/0,4/0,3 nos 5 folds originais; 0,4/0,4/0,2 nos 5 da seed 7. Os pesos exatos não são estáveis.
+- Verificação extra (acrescentada depois): 0,3/0,4/0,3 fixos, escolhidos só nos folds originais, dão +0,0049 (4/5) na seed 7. Também passam.
+- Incerteza: IC 95% (bootstrap) com esses pesos: [−0,0015; +0,0088] nos folds originais e [−0,0003; +0,0104] na seed 7. O zero fica dentro dos dois intervalos.
+- **Dependência das seeds (folds originais, pesos 0,3/0,4/0,3), acrescentada depois:**
+  - Com o MLP oficial e XGB e RF com as seeds 42–44 (as do treino final), o Δ desce de +0,0038 (5/5) para +0,0013 (4/5).
+  - Código final completo, com o MLP também treinado de novo: 0,4950 contra 0,4949 do MLP + XGB na mesma máquina, +0,0002 (3/5). Não passaria a regra.
+  - Nos 20 trios possíveis das seeds 0, 1, 2, 42, 43, 44 do XGB, cada um com duas médias da RF: Δ médio +0,0026 (de −0,0001 a +0,0041); 65% passam a regra. Com o MLP novo: +0,0019 e 55%.
+  - As OOF das seeds 42–44 não estão no repositório; geram-se com `python -m src.train_final xgb --seeds 42 43 44` (e `rf`).
+- As duas divisões usam as mesmas pessoas: a seed 7 confirma face à divisão dos folds, não com dados novos.
+- Stacking: com o solver `lbfgs`, o resultado mudava com o número de threads (+0,0059 a +0,0085). Usa-se `newton-cholesky`, que converge.
+
+Conclusão: pela regra definida, passa MLP + XGB + RF com pesos 0,3/0,4/0,3. O ganho real deve andar por +0,002, abaixo da variação entre seeds: na prática é um empate com o `mlp_xgb`.
+O candidato `mlp_xgb_rf` está em `src/train_final.py`. O modelo final (D10) fica para o grupo decidir.
 
 ## Submissões no Kaggle (máx. 3 por dia)
 

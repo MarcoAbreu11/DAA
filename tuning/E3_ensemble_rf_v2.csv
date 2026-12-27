@@ -1,0 +1,9 @@
+divisao,abordagem,tipo,f1_mean,f1_std,referencia,delta,folds,delta_por_fold,passa,escolhido_por_fold
+original,1. pesos iguais,candidata,0.4925,0.0046,0.4929,-0.0003,3/5,-0.0050 -0.0051 +0.0006 +0.0025 +0.0055,False,
+original,2. pesos ajustados,candidata,0.4967,0.0066,0.4929,0.0038,5/5,+0.0037 +0.0005 +0.0042 +0.0031 +0.0075,True,0.3/0.4/0.3 | 0.3/0.4/0.3 | 0.3/0.4/0.3 | 0.3/0.4/0.3 | 0.3/0.4/0.3
+original,3. stacking (LR),candidata,0.5,0.0056,0.4929,0.0071,5/5,+0.0102 +0.0020 +0.0001 +0.0117 +0.0114,True,C=0.01 balanced | C=0.01 balanced | C=0.01 balanced | C=0.01 sem pesos | C=0.01 balanced
+original,"controlo: pesos ajustados, sem RF",controlo,0.4929,0.0071,0.4929,0.0,0/5,+0.0000 +0.0000 +0.0000 +0.0000 +0.0000,False,0.5/0.5 | 0.5/0.5 | 0.5/0.5 | 0.5/0.5 | 0.5/0.5
+original,"controlo: stacking (LR), sem RF",controlo,0.4956,0.0114,0.4929,0.0027,3/5,+0.0042 +0.0081 -0.0106 -0.0016 +0.0134,False,C=0.01 balanced | C=0.01 balanced | C=0.1 sem pesos | C=0.01 balanced | C=0.01 balanced
+seed7,2. pesos ajustados,candidata,0.4971,0.0082,0.489,0.0082,5/5,+0.0077 +0.0120 +0.0017 +0.0130 +0.0065,True,0.4/0.4/0.2 | 0.4/0.4/0.2 | 0.4/0.4/0.2 | 0.4/0.4/0.2 | 0.4/0.4/0.2
+seed7,3. stacking (LR),candidata,0.4923,0.0133,0.489,0.0033,3/5,+0.0050 +0.0036 -0.0048 -0.0007 +0.0136,False,C=0.01 balanced | C=0.01 balanced | C=0.01 balanced | C=0.01 sem pesos | C=0.01 balanced
+seed7,"2b. pesos fixos, dos folds originais",verificação,0.4938,0.0103,0.489,0.0049,4/5,+0.0064 +0.0119 -0.0006 +0.0002 +0.0063,True,0.3/0.4/0.3

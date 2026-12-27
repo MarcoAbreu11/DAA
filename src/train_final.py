@@ -74,6 +74,17 @@ def _mlp_xgb(X, seed):
     return VotingClassifier([("mlp", _mlp(X, seed))] + xgb, voting="soft", weights=[3, 1, 1, 1])
 
 
+def _mlp_xgb_rf(X, seed):
+    """Média pesada das probabilidades: 0,3 MLP, 0,4 XGBoost e 0,3 RF (3 seeds de cada árvore).
+
+    Pesos escolhidos no CV e confirmados numa divisão nova (notebooks/E3_14_ensemble_rf.py).
+    """
+    xgb = [(f"xgb{i}", CANDIDATOS["xgb"][0](X, seed + i)) for i in range(3)]
+    rf = [(f"rf{i}", CANDIDATOS["rf"][0](X, seed + i)) for i in range(3)]
+    return VotingClassifier([("mlp", _mlp(X, seed))] + xgb + rf, voting="soft",
+                            weights=[0.3] + [0.4 / 3] * 3 + [0.3 / 3] * 3)
+
+
 CANDIDATOS = {
     # nome: (função, autor, descrição, CV Macro F1 conhecido no modo kaggle)
     "lr_l1": (lambda X, s: _lr(X, s, "l1", 0.3), "E1", "LR L1 (saga), C=0,3", 0.4591),
@@ -97,6 +108,7 @@ CANDIDATOS = {
             "E2", "XGBoost afinado, 710 árvores", 0.4748),
     "mlp": (_mlp, "E3", "MLP 2 camadas, 5 redes", 0.4707),
     "mlp_xgb": (_mlp_xgb, "E3", "MLP (5 redes) + XGB (3 seeds)", 0.4956),
+    "mlp_xgb_rf": (_mlp_xgb_rf, "E3", "MLP + XGB + RF, 0,3/0,4/0,3", 0.4950),
 }
 SEED_FINAL = 42
 
@@ -177,7 +189,7 @@ def main(argv=None):
     if a.lista or not a.candidato:
         print("Candidatos:")
         for k, (_, autor, desc, f1) in CANDIDATOS.items():
-            print(f"  {k:8s} {autor}  {desc:28s} CV {f1 if f1 else '—'}")
+            print(f"  {k:10s} {autor}  {desc:28s} CV {f1 if f1 else '—'}")
         return
     if a.candidato not in CANDIDATOS:
         sys.exit(f"Candidato desconhecido: {a.candidato}. Usa --lista.")
