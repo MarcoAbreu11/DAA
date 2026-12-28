@@ -91,7 +91,9 @@ A forma como as escalas entram depende do modelo. Com as escalas como números, 
 
 ## 3.2 Validação e métrica
 
-Todos os modelos foram avaliados com o mesmo esquema: validação cruzada estratificada com 5 folds, baralhada e com seed 42. A estratificação mantém a proporção de cada grupo etário em todos os folds, o que é importante quando a menor classe tem 172 pessoas. Como os folds são iguais para todos, os modelos podem ser comparados fold a fold. Essa comparação é necessária quando a diferença entre dois modelos é inferior a 0,01, porque o desvio entre folds é dessa ordem.
+Todos os modelos individuais foram avaliados com o mesmo esquema: validação cruzada estratificada com 5 folds, baralhada e com seed 42. A estratificação mantém a proporção de cada grupo etário em todos os folds, o que é importante quando a menor classe tem 172 pessoas. Como os folds são iguais para todos, os modelos podem ser comparados fold a fold. Essa comparação é necessária quando a diferença entre dois modelos é inferior a 0,01, porque o desvio entre folds é dessa ordem.
+
+Nos ensembles finais compararam-se muitas configurações sobre esta mesma divisão, o que torna o resultado da melhor otimista. Por isso, as candidatas foram confirmadas noutras divisões das mesmas pessoas, e a escolha final fez-se numa divisão nunca usada (seed 99), com a regra de decisão definida antes. É desse teste que vem o valor do modelo final, apresentado na secção 7, que não deve ser comparado diretamente com os valores da seed 42.
 
 A métrica principal é o Macro F1, a mesma da competição. As previsões de cada pessoa são feitas por um modelo que não a viu no treino (previsões *out-of-fold*) e ficam guardadas. São elas que alimentam a análise de erros e a deteção de anomalias. Como as classes são ordenadas, acompanharam-se também a percentagem de previsões a um grupo de distância, no máximo, e a de erros de três ou mais grupos.
 
