@@ -25,7 +25,7 @@ com nova entrada no histórico (no fim).
 | D7 | Formato do checkpoint | Repositório + `CHECKPOINT.md` | ✔ (E1, 29/11) |
 | D8 | Escalas por tipo de modelo (v2) | Números nas árvores; one-hot na LR, SVM e MLP | ✔ (E1, 30/11) |
 | D9 | Custo do modo anomalias | −0,078 na LR; −0,077 na RF | registado (E1, 30/11) |
-| D10 | Modelo final | Ensemble MLP + XGBoost afinado; XGBoost no modo "anomalias" | ✔ (grupo, 24/12) |
+| D10 | Modelo final | MLP ordinal + XGBoost + RF, com suavização; XGBoost no modo "anomalias" | ✔ (grupo, 27/12) |
 
 **Ponto de partida (v1):** LR 0,4503 ± 0,0045 em validação cruzada e **0,45 no Kaggle**. A
 validação cruzada prevê bem o score público.
@@ -224,9 +224,15 @@ homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
 
 ### D10. Modelo final
 
-**Evidência (v2, CV comum):** ensemble MLP + XGBoost 0,4956 | XGBoost 0,4748 | MLP 0,4707 | RF 0,4676 | SVM RBF 0,4668 | LR L1 0,4591. Kaggle do ensemble: 0,48 (0,49 com a configuração anterior do XGBoost).
+**Decisão (27/12, grupo; substitui a de 24/12):**
+- **Kaggle:** 0,3 MLP ordinal (5 redes) + 0,4 XGBoost (3 seeds) + 0,3 RF (3 seeds), com suavização de 30% pelos grupos vizinhos. No código: `mlpord_xgb_rf`.
+- **Anomalias:** mantém-se o XGBoost no modo "anomalias" (0,3963), um modelo só e mais fácil de interpretar.
 
-**Decisão (24/12, grupo):** **Kaggle:** ensemble `mlp_xgb`, escolhido pelo CV e não pelo score público. **Anomalias:** XGBoost no modo "anomalias" (0,3963). O XGBoost usa os hiperparâmetros do tuning do E2, para o modelo final vir diretamente da pesquisa; o ganho face à configuração anterior está dentro do ruído.
+**Evidência:** no teste final, numa divisão nunca usada (seed 99) e com a regra definida antes, obteve 0,5055 ± 0,0083. O mesmo ensemble com o MLP normal obteve 0,4979 (+0,0076, 5/5 folds). Kaggle: 0,50.
+
+**Cuidados:** o valor a citar é 0,5055 (seed 99). O 0,5078 da divisão 42 é otimista, porque foi usada na procura. Na confirmação anterior, este candidato ganhou em 5/5 folds (seed 2026) e em 3/5 (seed 11); por isso se fez o teste final. Todas as divisões usam as mesmas pessoas.
+
+**Antes (24/12):** ensemble MLP + XGBoost, 0,4956 no CV comum e 0,48 no Kaggle.
 
 ---
 
@@ -259,3 +265,4 @@ homem). São redundantes com MAINSTAT e SEX, mas não fazem mal.
 |---|---|---|
 | 29/11 | D1–D7 | Primeira versão (propostas) |
 | 29/11 | D1–D7 | Decididas pelo E1 com as opções recomendadas; a validar pelo grupo até 30/11 |
+| 27/12 | D10 | Modelo final passa a MLP ordinal + XGBoost + RF, com suavização (teste final na seed 99) |

@@ -8,6 +8,7 @@ grupos ao lado. Não treina nada e não usa o alvo: aplica-se às probabilidades
     pred = suavizar(modelo.predict_proba(X)).argmax(1)
 """
 import numpy as np
+from sklearn.ensemble import VotingClassifier
 
 FRACAO = 0.3        # escolhida nas divisões 42 e 7; confirmada em 2026 e 11 (notebooks/E3_15)
 
@@ -19,3 +20,10 @@ def suavizar(proba, fracao=FRACAO):
     s[:, 1:] += fracao * p[:, :-1]
     s[:, :-1] += fracao * p[:, 1:]
     return s / s.sum(axis=1, keepdims=True)
+
+
+class VotingSuavizado(VotingClassifier):
+    """Soft voting com suavização: predict() e predict_proba() já a aplicam (modelo final)."""
+
+    def predict_proba(self, X):
+        return suavizar(super().predict_proba(X))

@@ -236,5 +236,6 @@ O ganho médio do MLP ordinal + XGB + RF cai de +0,017 na procura para +0,010 na
 | 22/12 | final_xgb_v2.csv (config. antiga) | XGBoost 300 árvores, prof. 4 (v2) | 0,4731 | 0,48 | O XGBoost ganha à LR L1 no CV: deve passar os 0,48. Não confirmado: empata a duas casas decimais |
 | 24/12 | final_mlp_xgb_v2.csv (config. antiga) | Ensemble MLP (5 redes) + XGBoost (3 seeds), v2 | 0,4922 | **0,49** | O ensemble ganha ao XGBoost em 5/5 folds no CV: deve passar os 0,48. Confirmado |
 | 24/12 | final_mlp_xgb_v2.csv | Ensemble MLP (5 redes) + XGBoost afinado (3 seeds), v2 | 0,4956 | 0,48 | O XGBoost afinado não piora o ensemble: esperado ≥ 0,49. Não confirmado: −0,01 no público, +0,003 no CV, ambos dentro do ruído |
+| 28/12 | final_mlpord_xgb_rf_v2.csv | Modelo final: MLP ordinal + XGBoost + RF, com suavização (v2) | 0,5055 (seed 99) | **0,50** | Ganha ao ensemble antigo em 5/5 folds na divisão nova: deve passar os 0,48. Confirmado |
 
-**Submissão final escolhida:** _a decidir em grupo (31/12), com base no CV._
+**Submissão final escolhida:** final_mlpord_xgb_rf_v2.csv (28/12), com base no CV.

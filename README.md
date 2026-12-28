@@ -1,6 +1,6 @@
 # DAA 2026/27: previsão do grupo etário e anomalias de perfil
 
-**Modelo final proposto (Kaggle):** ensemble MLP + XGBoost, data_prep v2. Macro F1 no CV: 0,4956. Kaggle: 0,48.
+**Modelo final (Kaggle):** 0,3 MLP ordinal + 0,4 XGBoost + 0,3 RF, com suavização de 30%, data_prep v2. Macro F1: 0,5055 (CV de 5 folds numa divisão nova, seed 99). Kaggle: 0,50.
 **Anomalias:** XGBoost no modo "anomalias". Macro F1 no CV: 0,3963 (média de 3 seeds).
 
 ## Instalação
@@ -14,8 +14,8 @@ Colocar `train.csv` e `test_X.csv` na pasta `data/` (não vai para o repositóri
 
 ## Reproduzir (a partir da raiz do repositório)
 ```bash
-python -m src.train_final mlp_xgb                            # modelo e submissão final
-python -m src.train_final mlp_xgb --seeds 42                 # CV do ensemble
+python -m src.train_final mlpord_xgb_rf                      # modelo e submissão final
+python -m notebooks.E3_16_teste_final_seed99                 # CV do modelo final (apagar antes oof/seed99/ para treinar de novo)
 python -m src.train_final xgb                                # XGBoost sozinho
 python -m src.train_final xgb --seeds 0 1 2                  # CV, modo kaggle
 python -m src.train_final xgb --modo anomalias --seeds 0 1 2 # CV, modo anomalias
