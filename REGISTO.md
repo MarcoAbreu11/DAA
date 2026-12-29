@@ -238,4 +238,7 @@ O ganho médio do MLP ordinal + XGB + RF cai de +0,017 na procura para +0,010 na
 | 24/12 | final_mlp_xgb_v2.csv | Ensemble MLP (5 redes) + XGBoost afinado (3 seeds), v2 | 0,4956 | 0,48 | O XGBoost afinado não piora o ensemble: esperado ≥ 0,49. Não confirmado: −0,01 no público, +0,003 no CV, ambos dentro do ruído |
 | 28/12 | final_mlpord_xgb_rf_v2.csv | Modelo final: MLP ordinal + XGBoost + RF, com suavização (v2) | 0,5055 (seed 99) | **0,50** | Ganha ao ensemble antigo em 5/5 folds na divisão nova: deve passar os 0,48. Confirmado |
 
+
 **Submissão final escolhida:** final_mlpord_xgb_rf_v2.csv (28/12), com base no CV.
+
+**Reprodução independente (E2, 29/12):** repositório clonado de novo e ambiente criado com o `requirements.txt`. 97,98% das previsões iguais às da submissão final (74 de 3655 diferentes, no máximo 3 grupos). Com outras versões das bibliotecas: 96,80%.
