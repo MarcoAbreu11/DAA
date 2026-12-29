@@ -10,7 +10,7 @@ grupos ao lado. Não treina nada e não usa o alvo: aplica-se às probabilidades
 import numpy as np
 from sklearn.ensemble import VotingClassifier
 
-FRACAO = 0.3        # escolhida nas divisões 42 e 7; confirmada em 2026 e 11 (notebooks/E3_15)
+FRACAO = 0.3        # escolhida nas divisões 42 e 7; confirmada em 2026 e 11 (notebooks/E3_05_ordem_classes.ipynb)
 
 
 def suavizar(proba, fracao=FRACAO):

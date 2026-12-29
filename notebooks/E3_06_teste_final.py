@@ -1,6 +1,6 @@
 # %% [markdown]
 # # E3 — Teste final: entra o MLP ordinal? (v2, divisão nova, seed 99)
-# Correr a partir da raiz:  .venv/bin/python -m notebooks.E3_16_teste_final_seed99
+# Correr a partir da raiz:  .venv/bin/python -m notebooks.E3_06_teste_final
 #
 # A (baseline):  0,3 MLP atual   + 0,4 XGB + 0,3 RF, suavização de 30%
 # B (candidato): 0,3 MLP ordinal + 0,4 XGB + 0,3 RF, suavização de 30%

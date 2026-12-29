@@ -15,7 +15,7 @@ Colocar `train.csv` e `test_X.csv` na pasta `data/` (não vai para o repositóri
 ## Reproduzir (a partir da raiz do repositório)
 ```bash
 python -m src.train_final mlpord_xgb_rf                      # modelo e submissão final
-python -m notebooks.E3_16_teste_final_seed99                 # CV do modelo final (apagar antes oof/seed99/ para treinar de novo)
+python -m notebooks.E3_06_teste_final                 # CV do modelo final (apagar antes oof/seed99/ para treinar de novo)
 python -m src.train_final xgb                                # XGBoost sozinho
 python -m src.train_final xgb --seeds 0 1 2                  # CV, modo kaggle
 python -m src.train_final xgb --modo anomalias --seeds 0 1 2 # CV, modo anomalias

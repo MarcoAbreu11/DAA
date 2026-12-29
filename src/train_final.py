@@ -77,7 +77,7 @@ def _mlp_xgb(X, seed):
 def _mlp_xgb_rf(X, seed):
     """Média pesada das probabilidades: 0,3 MLP, 0,4 XGBoost e 0,3 RF (3 seeds de cada árvore).
 
-    Pesos escolhidos no CV e confirmados numa divisão nova (notebooks/E3_14_ensemble_rf.py).
+    Pesos escolhidos no CV e confirmados numa divisão nova (notebooks/E3_04_ensemble.ipynb).
     """
     xgb = [(f"xgb{i}", CANDIDATOS["xgb"][0](X, seed + i)) for i in range(3)]
     rf = [(f"rf{i}", CANDIDATOS["rf"][0](X, seed + i)) for i in range(3)]
@@ -88,7 +88,7 @@ def _mlp_xgb_rf(X, seed):
 def _final(X, seed):
     """Modelo final (D10): 0,3 MLP ordinal + 0,4 XGBoost + 0,3 RF, com suavização de 30%.
 
-    Com seed=42 usa as seeds do teste final (notebooks/E3_16_teste_final_seed99.py):
+    Com seed=42 usa as seeds do teste final (notebooks/E3_06_teste_final.py):
     redes 42-46; XGBoost e RF 0, 1, 2. O CV de 0,5055 é o da divisão 99, não o do CV comum.
     """
     from src.mlp import TorchMLPOrdinal
