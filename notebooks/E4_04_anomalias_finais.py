@@ -12,6 +12,7 @@ O que faz:
 3. Cruza com as features descritivas do E2 (FE_N_DOENCAS, FE_PL_SCORE, FE_PHQ8)
    via add_features(X, grupos=("doencas", "limitacoes", "phq8")) apenas para
    caracterização (não são usadas no treino dos modelos finais).
+4. Aplica filtro de qualidade de preenchimento (n_sr <= 2) e recalcula as métricas.
 """
 import sys
 from pathlib import Path
@@ -68,15 +69,14 @@ def main():
     m["anom_xgb"] = m["dist_xgb"] >= 3
     m["sev_xgb"] = m["dist_xgb"] >= 4
     m["anom_lr"] = m["dist_lr"] >= 3
+    m["sev_lr"] = m["dist_lr"] >= 4
     m["em_ambos"] = m["anom_xgb"] & m["anom_lr"]
 
-    # Classificação de direção no XGBoost final
     m["grupo_xgb"] = np.where(
         m["diff_xgb"] >= 3, "Mais velho (>=+3)",
         np.where(m["diff_xgb"] <= -3, "Mais novo (<=-3)", "Normal (|d|<=2)")
     )
 
-    # Taxa de 'Sem resposta' nos dados em bruto
     raw_train, _ = load_raw(ROOT / "data")
     raw_train["PID"] = raw_train["PID"].astype(str)
     raw_train["n_sr"] = (raw_train == SR_CODE).sum(axis=1)
@@ -111,16 +111,13 @@ def main():
     df_fe["PID"] = pd.Series(pid).astype(str).to_numpy()
     m = m.merge(df_fe, on="PID", how="left")
 
-    # Tabela resumo por grupo (Normal vs Mais velho vs Mais novo)
     resumo = m.groupby("grupo_xgb")[cols_disp + ["n_sr", "conf_xgb"]].agg(["count", "mean", "median"])
     print("\n=== Ponto 2: Perfil Descritivo das Anomalias (XGB final) ===")
     print(m.groupby("grupo_xgb")[cols_disp + ["n_sr", "conf_xgb"]].mean().round(2).to_string())
 
-    # Guardar ficheiros novos
     m.to_csv(OUT / "E4_anomalias_finais_v2.csv", index=False)
     resumo.to_csv(OUT / "E4_perfil_anomalias_fe.csv")
 
-    # Gráfico comparativo das 3 features FE_* + n_sr
     ordem = ["Mais novo (<=-3)", "Normal (|d|<=2)", "Mais velho (>=+3)"]
     medias = m.groupby("grupo_xgb")[cols_disp].mean().reindex(ordem)
 
@@ -141,8 +138,27 @@ def main():
     plt.savefig(OUT / "E4_perfil_anomalias_fe.png", dpi=150, bbox_inches="tight")
     plt.close()
 
+    # Ponto 3: Filtro de qualidade de preenchimento (n_sr <= 2)
+    mf = m[m["n_sr"] <= 2].copy()
+    print(f"\n=== Ponto 3: Auditoria Filtrada (n_sr <= 2) ===")
+    print(f"Registos mantidos:       {len(mf)} / {len(m)} ({len(mf)/len(m)*100:.1f}%)")
+    print(f"XGB final anom (>=3):    {mf['anom_xgb'].sum()} ({mf['anom_xgb'].mean()*100:.1f}%)")
+    print(f"XGB final sev  (>=4):    {mf['sev_xgb'].sum()} ({mf['sev_xgb'].mean()*100:.1f}%)")
+    print(f"  -> Mais velho (>=+3):  {(mf['diff_xgb'] >= 3).sum()}")
+    print(f"  -> Mais novo  (<=-3):  {(mf['diff_xgb'] <= -3).sum()}")
+    print(f"LR L1 anom     (>=3):    {mf['anom_lr'].sum()} ({mf['anom_lr'].mean()*100:.1f}%)")
+    print(f"Acordo (em ambos):       {mf['em_ambos'].sum()}")
+    print(f"Média 'Sem resposta':    XGB anom = {mf.loc[mf['anom_xgb'], 'n_sr'].mean():.2f} | "
+          f"Normais = {mf.loc[~mf['anom_xgb'], 'n_sr'].mean():.2f}")
+
+    print("\nPerfil descritivo filtrado (n_sr <= 2):")
+    print(mf.groupby("grupo_xgb")[cols_disp + ["n_sr", "conf_xgb"]].mean().round(2).to_string())
+
+    mf.to_csv(OUT / "E4_anomalias_finais_v2_nsr2.csv", index=False)
+
     print("\nGravados:")
     print("  - figures/E4_anomalias_finais_v2.csv")
+    print("  - figures/E4_anomalias_finais_v2_nsr2.csv")
     print("  - figures/E4_perfil_anomalias_fe.csv")
     print("  - figures/E4_perfil_anomalias_fe.png")
 

@@ -3,12 +3,13 @@
 Execução (a partir da raiz do repositório):
     python notebooks/E4_03_interpretabilidade.py
 
-Por defeito usa a Random Forest (v2, modo="anomalias", max_features=0.2) para:
+Usa a Random Forest (v2, modo="anomalias", max_features=0.2) para:
 1. Importância por diminuição de impureza (MDI) — top 20 features
 2. Permutation importance (Macro F1) — top 20 features (sem deadlock no WSL)
 3. SHAP global (TreeExplainer) — resumo de impacto médio |SHAP|
 4. SHAP local — explicação de 2 casos anómalos severos (1 'mais velho' e 1 'mais novo')
 5. PDP (Partial Dependence Plots) das 4 features mais importantes
+6. Importância por ganho (gain) no XGBoost (v2, modo="anomalias") — top 20 features
 
 Também cruza as anomalias do modelo final (XGBoost v2 anomalias) com as da
 LR L1 (v2 anomalias) para medir o acordo inter-modelos e a taxa de 'Sem resposta'.
@@ -80,7 +81,6 @@ def auditar_anomalias():
     m["anom_xgb"] = m["dist_xgb"] >= 3
     m["em_ambos"] = m["anom_lr"] & m["anom_xgb"]
 
-    # Taxa de 'Sem resposta' nos dados em bruto
     raw_train, _ = load_raw(ROOT / "data")
     raw_train["n_sr"] = (raw_train == SR_CODE).sum(axis=1)
 
@@ -101,12 +101,54 @@ def auditar_anomalias():
     return m
 
 
+def importancia_xgboost(X_tr, y_tr):
+    """Calcula e grava o Top 20 de importância por ganho (XGBoost, modo='anomalias')."""
+    try:
+        from xgboost import XGBClassifier
+    except ImportError:
+        print("[Aviso] Pacote 'xgboost' não instalado. A saltar importância XGBoost.")
+        return
+
+    print("\nA treinar XGBoost (v2, modo='anomalias') para comparação de importâncias...")
+    pre_xgb = build_preprocessor(X_tr, scale=False)
+    pipe_xgb = Pipeline([
+        ("pre", pre_xgb),
+        ("clf", XGBClassifier(
+            n_estimators=300,
+            max_depth=5,
+            learning_rate=0.05,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            random_state=42,
+            n_jobs=-1,
+        )),
+    ])
+    pipe_xgb.fit(X_tr, y_tr)
+
+    X_tr_t = pipe_xgb.named_steps["pre"].transform(X_tr)
+    feat_names = get_feature_names(pipe_xgb.named_steps["pre"], X_tr_t)
+    xgb_clf = pipe_xgb.named_steps["clf"]
+
+    imp = pd.Series(xgb_clf.feature_importances_, index=feat_names).sort_values(ascending=False)
+    top20 = imp.head(20)
+    top20.to_csv(OUT / "E4_xgb_importancia_top20.csv", header=["gain"])
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    top20.iloc[::-1].plot(kind="barh", ax=ax, color="#6b46c1")
+    ax.set_title("Top 20 Features — Importância (XGBoost v2, anomalias)")
+    ax.set_xlabel("Importância (gain normalizado)")
+    plt.tight_layout()
+    plt.savefig(OUT / "E4_xgb_importancia_top20.png", dpi=150)
+    plt.close()
+    print("Gravado: figures/E4_xgb_importancia_top20.png e .csv")
+    print(top20.head(10).to_string())
+
+
 def main():
     print("A carregar dados (v2, modo='anomalias')...")
     X, y, _, pid = load_xy(modo="anomalias")
     pre = build_preprocessor(X, scale=False)
 
-    # Divisão estratificada 80/20 apenas para explicabilidade (MDI, permutation, SHAP, PDP)
     sss = StratifiedShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
     tr_idx, va_idx = next(sss.split(X, y))
     X_tr, X_va = X.iloc[tr_idx], X.iloc[va_idx]
@@ -131,7 +173,7 @@ def main():
     feat_names = get_feature_names(pipe.named_steps["pre"], X_va_t)
     clf = pipe.named_steps["clf"]
 
-    # 1. MDI (Mean Decrease in Impurity)
+    # 1. MDI
     mdi = pd.Series(clf.feature_importances_, index=feat_names).sort_values(ascending=False)
     top20_mdi = mdi.head(20)
     top20_mdi.to_csv(OUT / "E4_mdi_top20.csv", header=["mdi"])
@@ -145,7 +187,7 @@ def main():
     plt.close()
     print("Gravado: figures/E4_mdi_top20.png e .csv")
 
-    # 2. Permutation Importance (evitar deadlock no WSL: n_jobs=1 no clf e no permutation_importance)
+    # 2. Permutation Importance
     print("A calcular Permutation Importance (sem deadlock, sobre X_va_t)...")
     clf.n_jobs = 1
     perm = permutation_importance(
@@ -183,7 +225,7 @@ def main():
         plt.close()
         print("Gravado: figures/E4_pdp_top4.png")
 
-    # 4. SHAP global e local (se a biblioteca 'shap' estiver instalada)
+    # 4. SHAP global e local
     try:
         import shap
         print("A calcular SHAP global (amostra de 500 casos de validação)...")
@@ -193,7 +235,6 @@ def main():
         explainer = shap.TreeExplainer(clf)
         shap_vals = explainer.shap_values(X_shap)
 
-        # Compatibilidade entre versões do shap (lista por classe vs array 3D)
         if isinstance(shap_vals, list):
             mean_abs = np.mean([np.abs(sv).mean(axis=0) for sv in shap_vals], axis=0)
         else:
@@ -211,7 +252,6 @@ def main():
         plt.close()
         print("Gravado: figures/E4_shap_global_top20.png e .csv")
 
-        # SHAP local: 1 anomalia 'mais velho' e 1 'mais novo'
         preds_va = clf.predict(X_va_t)
         diffs = preds_va - y_va
         for label_dir, cond in [("mais_velho", diffs >= 4), ("mais_novo", diffs <= -4)]:
@@ -240,7 +280,10 @@ def main():
     except ImportError:
         print("[Aviso] Pacote 'shap' não instalado no ambiente conda. Instala com: pip install shap")
 
-    # 5. Auditoria de acordo inter-modelos
+    # 5. Comparação de importâncias com XGBoost (v2, modo='anomalias')
+    importancia_xgboost(X_tr, y_tr)
+
+    # 6. Auditoria de acordo inter-modelos
     auditar_anomalias()
     print("\nConcluído!")
 
